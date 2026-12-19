@@ -145,6 +145,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .bar a{color:var(--lime);text-decoration:none}
 .bar a:hover{text-decoration:underline}
 #faq .bar{margin-bottom:0}
+.bar:has(+.steps,+.rows){margin-bottom:0}
+.bar+.steps{border-top:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .carousel{position:relative}
 .cr{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0}
@@ -290,7 +292,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .rows strong,.prose strong{color:var(--ink)}
 .rows a,.prose a{color:var(--lime);overflow-wrap:anywhere}
 .report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:start}
-.hint{margin:0 0 12px;color:var(--lime)}
+.hint,.term .hint{margin:0 0 12px;color:var(--lime)}
 .term .hint,.prose .hint{font-size:11px;color:var(--lime)}
 .prose .hint{margin:22px 0 0}
 .prose .checks{margin-top:14px}
