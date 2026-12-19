@@ -93,9 +93,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 #side-client:checked~#t-cfree:checked~.free-panel{display:block}
 .tier-card.t-cs{border-color:var(--tier-small)}
 #t-client-s:disabled~.tiers .t-cs{opacity:.45;cursor:not-allowed;border-style:dashed;border-color:var(--line)}
-#t-client-s:disabled~.tiers .t-cs .price{font-size:13px;color:var(--gray)}
-.cnote{display:none;margin:0 0 10px;color:var(--gray);font-size:13px;line-height:1.45}
-#side-client:checked~.cnote{display:block}
+.price.covered .billed{text-align:right}
+.price.covered .billed>span{display:block}
 .tier-card.t-ce{border-color:var(--tier-ent)}
 .tier-card.t-cl{border-color:var(--tier-large)}
 #t-client-e:checked~.tiers .t-ce,#t-client-l:checked~.tiers .t-cl{border-color:var(--lime);background:#152016}
@@ -349,6 +348,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   .tier-card,.tier-head{grid-template-columns:20px minmax(0,1fr);gap:12px}
   .price{grid-column:2;align-items:flex-start}
   .price .billed{margin-top:4px}
+  .price.covered .billed{text-align:left}
   .price strong{font-size:22px}
   .bill{margin-left:0}
   .bill-opt .vat{flex-basis:100%;margin-left:22px}
