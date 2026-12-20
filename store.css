@@ -283,8 +283,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .doc-head h1{margin:0;font-size:clamp(32px,4.5vw,48px);line-height:1.1}
 .doc-head h1 .sub{display:block;margin-top:8px;color:var(--gray);font-size:clamp(20px,2.4vw,26px);font-weight:400}
 .doc-head .lead{max-width:720px;margin:18px 0 0;color:var(--gray);font-size:17px}
-.cta{display:inline-flex;gap:10px;margin-top:24px;padding:12px 18px;border-radius:10px;background:var(--lime);color:var(--dark);font-weight:700;text-decoration:none}
-.cta:hover{filter:brightness(1.08)}
 .prose{max-width:760px}
 .prose p{margin:0 0 14px;color:var(--gray);font-size:15px}
 .prose p:last-child{margin-bottom:0}
