@@ -48,14 +48,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .tier-card.t-ent,.tier-card.t-large{display:block;cursor:default}
 .tier-head{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:14px;cursor:pointer}
 .bill{display:none;gap:6px;margin:10px 0 2px;container-type:inline-size}
-#t-small:checked~.tiers .t-small .bill,#t-ent-m:checked~.tiers .t-ent .bill,#t-ent-y:checked~.tiers .t-ent .bill,#t-large-m:checked~.tiers .t-large .bill,#t-large-y:checked~.tiers .t-large .bill{display:grid}
+#t-small:checked~.tiers .t-small .bill,#t-ent-m:checked~.tiers .t-ent .bill,#t-ent-y:checked~.tiers .t-ent .bill,#t-large-m:checked~.tiers .t-large .bill,#t-large-y:checked~.tiers .t-large .bill,#t-client-e:checked~.tiers .t-ce .bill,#t-client-l:checked~.tiers .t-cl .bill{display:grid}
 .bill-opt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.3;cursor:pointer}
 .bill-opt:hover{border-color:#4a5d50}
-.t-small .bill{grid-column:1/-1;margin-top:-4px}
+.t-small .bill,.t-ce .bill,.t-cl .bill{grid-column:1/-1;margin-top:-4px}
 .bill-opt .dot{flex:none;width:16px;height:16px}
 .bill-opt .dot::after{width:8px;height:8px}
 .bill-opt strong{color:var(--lime)}
-#t-small:checked~.tiers .sb-y,#t-ent-m:checked~.tiers .b-m,#t-ent-y:checked~.tiers .b-y,#t-large-m:checked~.tiers .lb-m,#t-large-y:checked~.tiers .lb-y{border-color:var(--lime)}
+#t-small:checked~.tiers .sb-y,#t-ent-m:checked~.tiers .b-m,#t-ent-y:checked~.tiers .b-y,#t-large-m:checked~.tiers .lb-m,#t-large-y:checked~.tiers .lb-y,#t-client-e:checked~.tiers .cb-e,#t-client-l:checked~.tiers .cb-l{border-color:var(--lime)}
 .dot{width:20px;height:20px;border:2px solid var(--gray);border-radius:50%;display:grid;place-items:center}
 .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:transparent}
 #t-small:checked~.tiers .t-small,#t-ent-m:checked~.tiers .t-ent,#t-ent-y:checked~.tiers .t-ent,#t-large-m:checked~.tiers .t-large,#t-large-y:checked~.tiers .t-large,#t-free:checked~.tiers .t-free{border-color:var(--lime);background:#152016}
@@ -111,11 +111,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .price .vat{margin-top:3px;color:var(--gray);font-size:13px;line-height:1.25}
 .price .or-year{margin-top:3px;color:var(--gray);font-size:13px;line-height:1.25}
 .price .or-year strong{color:var(--lime);font-size:inherit;line-height:inherit}
-#t-free:checked~.tiers .t-free .tier-for,#t-small:checked~.tiers .t-small :is(.tier-for,.price),#t-ent-m:checked~.tiers .t-ent .tier-head :is(.tier-for,.price),#t-ent-y:checked~.tiers .t-ent .tier-head :is(.tier-for,.price),#t-large-m:checked~.tiers .t-large .tier-head :is(.tier-for,.price),#t-large-y:checked~.tiers .t-large .tier-head :is(.tier-for,.price){display:none}
+#t-free:checked~.tiers .t-free .tier-for,#t-small:checked~.tiers .t-small :is(.tier-for,.price),#t-ent-m:checked~.tiers .t-ent .tier-head :is(.tier-for,.price),#t-ent-y:checked~.tiers .t-ent .tier-head :is(.tier-for,.price),#t-large-m:checked~.tiers .t-large .tier-head :is(.tier-for,.price),#t-large-y:checked~.tiers .t-large .tier-head :is(.tier-for,.price),#t-client-e:checked~.tiers .t-ce :is(.tier-for,.price),#t-client-l:checked~.tiers .t-cl :is(.tier-for,.price){display:none}
 .bill-opt .vat{margin-left:auto;color:var(--gray);font-size:11px;white-space:nowrap}
 @container (width < 415px){.t-small .bill-opt .vat{flex-basis:100%;margin-left:22px}}
 @container (width < 354px){.t-ent .bill-opt .vat{flex-basis:100%;margin-left:22px}}
 @container (width < 366px){.t-large .bill-opt .vat{flex-basis:100%;margin-left:22px}}
+@container (width < 385px){.t-ce .bill-opt .vat{flex-basis:100%;margin-left:22px}}
+@container (width < 397px){.t-cl .bill-opt .vat{flex-basis:100%;margin-left:22px}}
 .client-field{display:grid;gap:6px;margin-top:12px;font-size:12px;line-height:1.45}
 .client-field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink);font:400 14px/1.3 var(--sans)}
 .client-field input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
