@@ -126,14 +126,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .go{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;margin-top:14px;padding:14px 20px;border:0;border-radius:10px;background:var(--lime);color:var(--dark);font:700 17px/1 var(--sans);cursor:pointer;transition:filter 150ms ease}
 .go:hover{filter:brightness(1.08)}
 .go.go-off:hover{filter:none}
-/* Buy buttons open this pop-up until Polar approves the store (owner, 19 Dec shortly before 22:45Z). */
-/* While a required tick or the client name is missing, the submit button shows and the browser's own validation answers it (method=dialog: no navigation, no request); once valid, the pop-up button shows instead (owner, 19 Dec about 22:57Z). */
-.paid:has(:invalid) .go-pop{display:none}
-.paid:not(:has(:invalid)) .go-check{display:none}
-.na-pop{width:min(420px,calc(100% - 32px));margin:auto;padding:26px 24px 24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink)}
-.na-pop::backdrop{background:rgba(9,12,10,.72)}
-.na-pop p{margin:0;font:700 18px/1.45 var(--sans);text-align:center}
-.na-pop .go{margin-top:20px}
 .fine{margin:8px 0 0;color:var(--gray);font-size:13px;text-align:center}
 
 .side{min-width:0}
