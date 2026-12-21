@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<meta name=theme-color content=#090c0a>
+<meta name=description content="JSONColdStore is an Entity Framework Core provider that stores records as JSON files in a local directory.">
+<title>JSONColdStore: Store app data as JSON files, no database server | Supprocom</title>
+<link rel=canonical href="https://supprocom.mkn8rn.com/jsoncoldstore/">
+<meta property=og:title content="JSONColdStore: Store app data as JSON files, no database server | Supprocom">
+<meta property=og:description content="JSONColdStore is an Entity Framework Core provider that stores records as JSON files in a local directory.">
+<meta property=og:url content="https://supprocom.mkn8rn.com/jsoncoldstore/">
+<meta property=og:type content=website>
+<meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
+<meta name=twitter:card content=summary>
+<link rel=icon href=../security/avatar.png>
+<link rel=stylesheet href="../store.css?v=2026-12-21.5">
+</head>
+<body>
+<a class=skip href=#main-content>Skip to content</a>
+<header class="top wrap">
+<a class="brand label" href=../><img src=../security/avatar.png alt=""><span>supprocom</span></a>
+<nav class="nav label" aria-label="Main navigation"><a href=../#terms>Before you buy</a></nav>
+</header>
+
+<main id=main-content>
+<section class="doc-head wrap" aria-labelledby=intro-title>
+<p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
+<h1 id=intro-title><span class=lib-name>JSON<wbr>ColdStore</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span><span class=sub>Store app data as JSON files, no database server</span></h1>
+<p class=lead>Building this yourself means an EF Core provider with atomic multi-record saves, crash recovery, indexes, encryption and repair tools. An AI assistant gets you a first version quickly; the real work is the cases below, and then keeping it working. Or you skip the problem for a subscription that costs a small part of your revenue or your payroll.</p>
+</section>
+
+<section class="section wrap" id=problem aria-labelledby=problem-title>
+<div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
+<div class=prose>
+<p><strong>Customer, Monday 9:12:</strong> Your app worked fine on our old PCs. On the new ones it shows an error as soon as anyone opens a project.</p>
+<p><strong>Support, 9:40:</strong> Sorry about that. Could you send us the log from one of the new machines?</p>
+<p><strong>Customer, 10:05:</strong> Attached. It ends like this:</p>
+<pre class=code><code>System.DllNotFoundException: Unable to load shared library '…' or one of its dependencies.</code></pre>
+<p><strong>Customer, Thursday 16:30:</strong> Any news? Twelve people here can't work.</p>
+<p>Desktop, kiosk, edge and on-premises .NET apps keep their data on the machine they run on: history, logs, messages, imported records. Every install is a different machine, with another operating system, another processor, another antivirus and another locked-down corporate image. Many embedded databases for .NET bring a native library, one build per platform, and when the right one can't be loaded, the app fails as soon as it opens its database. SQLite is excellent and proven, and it's one of them: the standard .NET package brings in a compiled SQLite for each platform it supports, and your app carries them and has to load the right one on every machine.</p>
+<p>The ways around it move the cost rather than remove it. A database server means installing, patching, securing and backing up a server on every customer's machine. A cloud database takes the data off the machine, stops the app working offline, and puts every customer on your bill. Writing your own JSON files means building everything listed at the top of this page yourself, and keeping it working.</p>
+<h3 class="label col-h fix-h">How JSONColdStore removes the cause</h3>
+<p>JSONColdStore works today, in the Entity Framework Core code you already have: one NuGet package, an EF Core provider that stores records as JSON files in a local directory. It's managed code only, with no native libraries in the package or its dependencies, and single-file publishing works. Next to shipping a native database or running a server on every install, you keep what your team already uses, EF Core's <code>DbContext</code> and <code>SaveChanges</code>, and your data sits in plain JSON files you can open and read.</p>
+<p>A save is all or nothing: the manifest written last is the commit point, and the next writer finishes or discards an interrupted save. It supports indexed reads, encryption and compression at rest, and tools to verify, repair, snapshot and rebuild indexes.</p>
+</div>
+<figure class=flow><figcaption class=g-t>What a query does, by default</figcaption><div class=fl-lane><p class=fl-name>Uses the key or an index</p><ol class=fl-steps><li class="fl-s">Query</li><li class="fl-s hi">Lookup by key or index</li><li class="fl-s">The matching records</li></ol></div><div class=fl-lane><p class=fl-name>Would need a full scan</p><ol class=fl-steps><li class="fl-s">Query</li><li class="fl-s hi">Fails with a message</li></ol></div><div class=fl-lane><p class=fl-name>Full scan allowed explicitly</p><ol class=fl-steps><li class="fl-s">Query</li><li class="fl-s">Reads every record</li><li class="fl-s">The matching records</li></ol></div></figure>
+</section>
+
+<section class="section wrap" id=use aria-labelledby=use-title>
+<div class=bar><h2 class=label id=use-title>02 / useful to you if&hellip;</h2></div>
+<ul class="list uses"><li><strong>you build a local app on EF Core, with no database server</strong>Point your <code>DbContext</code> at a folder with <code>UseJsonColdStoreDatabase(&quot;data&quot;)</code>.</li><li><strong>the data you keep on disk has to be encrypted</strong>Turn on encryption at rest for the records your app stores.</li></ul>
+</section>
+
+<section class="section wrap" id=measured aria-labelledby=measured-title>
+<div class=bar><h2 class=label id=measured-title>03 / measured</h2></div>
+<figure class=graph><figcaption class=g-t>Time per query that returns 10 records, published 0.2.0 (lower is better)</figcaption><div class=gbars role=img aria-label="1k, index: 2.0 ms; 1k, scan: 60.8 ms; 10k, index: 6.2 ms; 10k, scan: 264.8 ms"><div class=gr><span class=gl>1k, index</span><span class=gt><span class="gb hi" style="width:0.74%"></span></span><span class=gv>2.0 ms</span></div><div class=gr><span class=gl>1k, scan</span><span class=gt><span class="gb" style="width:22.96%"></span></span><span class=gv>60.8 ms</span></div><div class=gr><span class=gl>10k, index</span><span class=gt><span class="gb hi" style="width:2.33%"></span></span><span class=gv>6.2 ms</span></div><div class=gr><span class=gl>10k, scan</span><span class=gt><span class="gb" style="width:100.00%"></span></span><span class=gv>264.8 ms</span></div></div><p class=g-cap>Stores of 1,000 and 10,000 short records, with an index on one property. Each query asks for the 10 records with one value: of the indexed property, or of an unindexed property through an explicit full scan. Each bar is the median of three runs, and each run's figure is the median of 21 queries. In four runs on this data, the indexed lookup took 1.8 to 2.7 ms at 1,000 records and 3.1 to 6.6 ms at 10,000; the scan took 55.6 to 60.9 ms and 263.4 to 287.2 ms. fsync off, Intel i5-7600K, Linux, .NET 10.0.14, with other processes keeping the load average between 4 and 15. Your data will differ: measure your own.</p></figure>
+</section>
+
+<section class="section wrap" id=skip aria-labelledby=skip-title>
+<div class=bar><h2 class=label id=skip-title>04 / what you skip</h2></div>
+<div class=rows><p><strong>Shipped code</strong> 11,943 lines of C# in 57 files.</p><p><strong>Tests</strong> 11,670 lines, 442 test methods.</p></div><div class=prose><p class=small>Non-blank lines of C# in the public repository.</p></div>
+</section>
+
+<section class="section wrap" id=start aria-labelledby=start-title>
+<div class=bar><h2 class=label id=start-title>05 / get started</h2></div>
+<div class=prose><p>Install it and read the documentation in the README on GitHub.</p><p><a href=https://github.com/Supprocom/JSONColdStore/blob/main/README.md target=_blank rel=noreferrer>JSONColdStore README on GitHub <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=limits aria-labelledby=limits-title>
+<div class=bar><h2 class=label id=limits-title>06 / limits</h2></div>
+<div class=prose><ul class=checks><li><span>One process writes at a time.</span></li></ul></div>
+</section>
+
+<section class="section wrap" id=license aria-labelledby=license-title>
+<div class=bar><h2 class=label id=license-title>07 / license</h2></div>
+<div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=related aria-labelledby=related-title>
+<div class=bar><h2 class=label id=related-title>08 / see also</h2></div>
+<div class=prose><p><a href=../secrets/>Secrets <span aria-hidden=true>&rarr;</span></a></p><p><a href=../nativeallocationmanagement/>NativeAllocationManagement <span aria-hidden=true>&rarr;</span></a></p><p><a href=../llamasharp-toolcallenvelopes/>LlamaSharp.ToolCallEnvelopes <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<meta name=theme-color content=#090c0a>
+<meta name=description content="MathBlocks builds typed programs from a catalog of 573 operations and evaluates them on the CPU.">
+<title>MathBlocks: Calculations from building blocks, on CPU or GPU | Supprocom</title>
+<link rel=canonical href="https://supprocom.mkn8rn.com/mathblocks/">
+<meta property=og:title content="MathBlocks: Calculations from building blocks, on CPU or GPU | Supprocom">
+<meta property=og:description content="MathBlocks builds typed programs from a catalog of 573 operations and evaluates them on the CPU.">
+<meta property=og:url content="https://supprocom.mkn8rn.com/mathblocks/">
+<meta property=og:type content=website>
+<meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
+<meta name=twitter:card content=summary>
+<link rel=icon href=../security/avatar.png>
+<link rel=stylesheet href="../store.css?v=2026-12-21.5">
+</head>
+<body>
+<a class=skip href=#main-content>Skip to content</a>
+<header class="top wrap">
+<a class="brand label" href=../><img src=../security/avatar.png alt=""><span>supprocom</span></a>
+<nav class="nav label" aria-label="Main navigation"><a href=../#terms>Before you buy</a></nav>
+</header>
+
+<main id=main-content>
+<section class="doc-head wrap" aria-labelledby=intro-title>
+<p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
+<h1 id=intro-title><span class=lib-name>MathBlocks</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span><span class=sub>Calculations from building blocks, on CPU or GPU</span></h1>
+<p class=lead>Building this yourself means a catalog of typed operations with a CPU and a CUDA implementation of each, kept bit-identical, plus a formula exchange format. An AI assistant gets you a first version quickly; the real work is the cases below, and then keeping it working. Or you skip the problem for a subscription that costs a small part of your revenue or your payroll.</p>
+</section>
+
+<section class="section wrap" id=problem aria-labelledby=problem-title>
+<div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
+<div class=prose>
+<p>The postmortem is short. A formula the GPU search had ranked first went to production, where the CPU evaluates it, and its scores came out different: not wildly, in the sixth decimal, but enough to change which candidates made the cut. Root cause: the CUDA compiler had contracted <code>a * b + c</code> into a fused multiply-add, which rounds once instead of twice, so the GPU and the CPU were never computing quite the same thing. It had looked exactly like a bug in the formula, and for two weeks everyone treated it as one.</p>
+<p>The action items are where it gets expensive. Compile with <code>--fmad=false</code>: that covers what one compile builds, but fused multiply-add is one way the two sides part, not the only one. <code>--use_fast_math</code>, <code>--prec-div</code> and <code>--prec-sqrt</code> change rounding too, and every toolkit upgrade means checking again. Compare with a tolerance: a real bug smaller than the tolerance then passes as well, and rankings decided in the sixth decimal still flip. Move the CPU reference to C++ and compile one source for host and device: the CPU side leaves .NET for a second language, a second toolchain and interop at every boundary. Search on the CPU only: correct, and every search takes far longer. Nobody signs off on any of them, and the document's last open question is how many of last quarter's results, and how much of the GPU budget behind them, the same cause has touched.</p>
+<h3 class="label col-h fix-h">How MathBlocks removes the cause</h3>
+<p>MathBlocks works today, in the .NET you already have: one NuGet package, a single managed assembly for .NET 10 with no dependencies, and no CUDA installation needed to build programs, evaluate them on the CPU or exchange formulas. Next to a C++ reference or a tolerance you keep widening, your CPU side stays in the C# and .NET your team already knows and ships.</p>
+<p>MathBlocks builds typed programs from a catalog of 573 operations and evaluates them on the CPU. Every operation also comes as CUDA C++ source, with one dispatcher and a fixed data layout, for you to compile into your own kernels. One contract per operation drives both, and parity between them covers the value bits, type, shape, unit and invalid state. Ready-made row functions for add, subtract, multiply, divide, absolute value, square root and sum use no fused multiply-add, and round add, subtract, multiply and divide to nearest. A program is never rewritten, simplified or reordered, and a program output can be exported as Content MathML or OpenMath.</p>
+</div>
+<figure class=flow><figcaption class=g-t>A formula on the CPU and the GPU, with and without MathBlocks</figcaption><div class=fl-lane><p class=fl-name>Two hand-written copies</p><ol class=fl-steps><li class="fl-s">The formula in C# for the CPU</li><li class="fl-s">The same formula in CUDA C++ for the GPU</li><li class="fl-s">Each compiler rounds its own way</li><li class="fl-s">Results drift apart</li></ol></div><div class=fl-lane><p class=fl-name>MathBlocks</p><ol class=fl-steps><li class="fl-s hi">One program of MathBlocks operations</li><li class="fl-s hi">Evaluated on the CPU by MathBlocks</li><li class="fl-s hi">The same operations compiled into your kernel</li><li class="fl-s hi">Parity checked bit for bit</li></ol></div></figure>
+<div class=prose>
+<pre class=code><code>var builder = new MathBlockProgramBuilder(MathBlockCatalog.Standard);
+var width = builder.Input("width", MathBlockType.Scalar());
+var height = builder.Input("height", MathBlockType.Scalar());
+var area = builder.Apply("scalar.multiply", inputs: [width, height]);
+var program = builder.Output("area", area).Build();
+
+var result = program.Evaluate(new Dictionary&lt;string, MathBlockValue&gt;
+{
+    ["width"] = MathBlockValue.Scalar(6f),
+    ["height"] = MathBlockValue.Scalar(4f)
+});
+Console.WriteLine(result["area"].AsScalar()); // 24</code></pre>
+<p class=small>Run on the published 0.7.3; it prints 24.</p>
+</div>
+</section>
+
+<section class="section wrap" id=use aria-labelledby=use-title>
+<div class=bar><h2 class=label id=use-title>02 / useful to you if&hellip;</h2></div>
+<ul class="list uses"><li><strong>you write CUDA kernels and need them to match your CPU results</strong>Call the operations from your kernel, and check its results against the CPU evaluation bit for bit.</li><li><strong>you share formulas with other tools as MathML</strong>Export a program output as Content MathML or OpenMath, and import it back.</li></ul>
+</section>
+
+<section class="section wrap" id=measured aria-labelledby=measured-title>
+<div class=bar><h2 class=label id=measured-title>03 / measured</h2></div>
+<figure class=graph><figcaption class=g-t>√|x·y + x| on 1,000,000 rows: GPU kernel against the CPU evaluation, published 0.7.3</figcaption><div class=gs role=img aria-label="1,000,000 rows with the same bits; 0 rows with different bits"><span class="gs-seg gs-same" style="width:100.000%"></span></div><ul class=gk><li><i class="gs-seg gs-same" aria-hidden=true></i><strong>1,000,000</strong> rows with the same bits</li><li><i class="gs-seg gs-diff" aria-hidden=true></i><strong>0</strong> rows with different bits</li></ul><p class=g-cap>A test kernel built from the package's ready-made row functions, compiled with NVRTC 12.4 and run on an RTX 3060 Ti. x and y are 1,000,000 seeded random float pairs between −10 and 10. Each result was compared as raw bits with MathBlocks' CPU evaluation of the same program.</p></figure>
+</section>
+
+<section class="section wrap" id=skip aria-labelledby=skip-title>
+<div class=bar><h2 class=label id=skip-title>04 / what you skip</h2></div>
+<div class=rows><p><strong>Shipped code</strong> 44,710 lines of C# in 1,188 files. The library, plus the C# its build translates into its CUDA device code.</p><p><strong>Tests</strong> 19,162 lines, 683 test methods.</p></div><div class=prose><p class=small>Non-blank lines of C# in the public repository.</p></div>
+</section>
+
+<section class="section wrap" id=start aria-labelledby=start-title>
+<div class=bar><h2 class=label id=start-title>05 / get started</h2></div>
+<div class=prose><p>Install it and read the documentation in the README on GitHub.</p><p><a href=https://github.com/Supprocom/MathBlocks/blob/main/README.md target=_blank rel=noreferrer>MathBlocks README on GitHub <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=limits aria-labelledby=limits-title>
+<div class=bar><h2 class=label id=limits-title>06 / limits</h2></div>
+<div class=prose><ul class=checks><li><span>Running the CUDA code needs an NVIDIA GPU, its driver and a CUDA compiler. The package documents CUDA Toolkit 12.0 or later, and ships no NVIDIA binaries.</span></li><li><span>In your kernel, every thread of a 128-thread block must call the dispatcher together, and one operation must finish before the next starts.</span></li><li><span>.NET 10.</span></li></ul></div>
+</section>
+
+<section class="section wrap" id=license aria-labelledby=license-title>
+<div class=bar><h2 class=label id=license-title>07 / license</h2></div>
+<div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=related aria-labelledby=related-title>
+<div class=bar><h2 class=label id=related-title>08 / see also</h2></div>
+<div class=prose><p><a href=../csharp2cuda/>CSharp2CUDA <span aria-hidden=true>&rarr;</span></a></p><p><a href=../opensimplexnoise/>OpenSimplexNoise <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
+</footer>
+</body>
+</html>

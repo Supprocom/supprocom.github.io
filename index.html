@@ -3,12 +3,471 @@
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<meta name=robots content=noindex>
 <meta name=theme-color content=#090c0a>
 <meta name=description content="The Supprocom Commercial License: use every Supprocom .NET library in closed-source products, while your subscription is ongoing. EUR 1 / month, only billed yearly at EUR 12, for small businesses and non-profits, EUR 100 / month or EUR 1,000 / year for businesses, EUR 1,000 / month or EUR 10,000 / year for large businesses, + VAT where it applies.">
 <title>Supprocom | Obrt mkn8rn, vl. Marko Kopričanec</title>
+<link rel=canonical href="https://supprocom.mkn8rn.com/">
+<meta property=og:title content="Supprocom | Obrt mkn8rn, vl. Marko Kopričanec">
+<meta property=og:description content="The Supprocom Commercial License: use every Supprocom .NET library in closed-source products, while your subscription is ongoing. EUR 1 / month, only billed yearly at EUR 12, for small businesses and non-profits, EUR 100 / month or EUR 1,000 / year for businesses, EUR 1,000 / month or EUR 10,000 / year for large businesses, + VAT where it applies.">
+<meta property=og:url content="https://supprocom.mkn8rn.com/">
+<meta property=og:type content=website>
+<meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
+<meta name=twitter:card content=summary>
 <link rel=icon href=security/avatar.png>
-<link rel=stylesheet href="store.css?v=2026-12-20.7">
+<link rel=stylesheet href="store.css?v=2026-12-21.5">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://supprocom.mkn8rn.com/#org",
+   "name": "mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec",
+   "email": "supprocom@mkn8rn.com",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Ulica Ivana Gundulića 98",
+    "postalCode": "48260",
+    "addressLocality": "Križevci",
+    "addressCountry": "Republic of Croatia"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-free",
+   "name": "Free under AGPL-3.0",
+   "url": "https://supprocom.mkn8rn.com/",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 0,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-small",
+   "name": "Small & Non-profit",
+   "url": "https://buy.polar.sh/polar_cl_L69tG2SUppPUI3QuEtGbzahu7xtRSawNZI5Ck3wg5GP",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 12,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false,
+    "billingDuration": "P1Y",
+    "unitText": "YEAR"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly",
+   "name": "Business",
+   "url": "https://buy.polar.sh/polar_cl_qoDItpfa2Kx3MytxodocqPv9D9fu1l9j7hqMd0WkY71",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 100,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false,
+    "billingDuration": "P1M",
+    "unitText": "MONTH"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly",
+   "name": "Business",
+   "url": "https://buy.polar.sh/polar_cl_aJsvVM0jjrlkfQcEpQJhOTRfzG8N0F05dBhb349D1MX",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 1000,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false,
+    "billingDuration": "P1Y",
+    "unitText": "YEAR"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly",
+   "name": "Enterprise",
+   "url": "https://buy.polar.sh/polar_cl_i4szw0hazNANaqusGaEKdoyPU9My6snUnnAFp0hzhQ1",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 1000,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false,
+    "billingDuration": "P1M",
+    "unitText": "MONTH"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly",
+   "name": "Enterprise",
+   "url": "https://buy.polar.sh/polar_cl_N3nZ4gL3XXKzKYoTptlkBrrGyndvl6ySmRceq3PnX7I",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 10000,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false,
+    "billingDuration": "P1Y",
+    "unitText": "YEAR"
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-business-client",
+   "name": "Business client",
+   "url": "https://supprocom.mkn8rn.com/",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 200,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false
+   }
+  },
+  {
+   "@type": "Offer",
+   "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client",
+   "name": "Enterprise client",
+   "url": "https://supprocom.mkn8rn.com/",
+   "priceCurrency": "EUR",
+   "seller": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "valueAddedTaxIncluded": false,
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": 2000,
+    "priceCurrency": "EUR",
+    "valueAddedTaxIncluded": false
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "NativeAllocationManagement",
+   "description": "C# buffers the garbage collector leaves alone",
+   "url": "https://supprocom.mkn8rn.com/nativeallocationmanagement/",
+   "codeRepository": "https://github.com/Supprocom/NativeAllocationManagement",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "Secrets",
+   "description": "Load secrets from .env files, swap providers later",
+   "url": "https://supprocom.mkn8rn.com/secrets/",
+   "codeRepository": "https://github.com/Supprocom/Secrets",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "MathBlocks",
+   "description": "Calculations from building blocks, on CPU or GPU",
+   "url": "https://supprocom.mkn8rn.com/mathblocks/",
+   "codeRepository": "https://github.com/Supprocom/MathBlocks",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "CSharp2CUDA",
+   "description": "Turn regular C# static methods into GPU code",
+   "url": "https://supprocom.mkn8rn.com/csharp2cuda/",
+   "codeRepository": "https://github.com/Supprocom/CSharp2CUDA",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "JSONColdStore",
+   "description": "Store app data as JSON files, no database server",
+   "url": "https://supprocom.mkn8rn.com/jsoncoldstore/",
+   "codeRepository": "https://github.com/Supprocom/JSONColdStore",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "LlamaSharp.ToolCallEnvelopes",
+   "description": "Let a local AI model answer or call tools",
+   "url": "https://supprocom.mkn8rn.com/llamasharp-toolcallenvelopes/",
+   "codeRepository": "https://github.com/Supprocom/LlamaSharp.ToolCallEnvelopes",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "OpenSimplexNoise",
+   "description": "Repeatable 2D, 3D and 4D noise for C#",
+   "url": "https://supprocom.mkn8rn.com/opensimplexnoise/",
+   "codeRepository": "https://github.com/Supprocom/OpenSimplexNoise",
+   "programmingLanguage": "C#",
+   "license": [
+    "https://www.gnu.org/licenses/agpl-3.0.html",
+    "https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE"
+   ],
+   "author": {
+    "@id": "https://supprocom.mkn8rn.com/#org"
+   },
+   "offers": [
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-free"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-small"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-monthly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-yearly"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-business-client"
+    },
+    {
+     "@id": "https://supprocom.mkn8rn.com/#offer-enterprise-client"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <a class=skip href=#main-content>Skip to content</a>
@@ -20,6 +479,7 @@
 <main id=main-content>
 <div class="store wrap">
 <div class=side>
+<!-- Site note: the pre-release tag stays on a library while its latest version on nuget.org is below 1.0.0. Remove it when the library reaches 1.0.0. -->
 <section class=products id=products>
 <div class=carousel>
 <input class=cr type=radio name=prod id=auto checked aria-label="Show the products in turn">
@@ -45,15 +505,15 @@
 <input class=cr-x type=radio name=prod id=b6 tabindex=-1 aria-hidden=true>
 <input class=cr-x type=radio name=prod id=b7 tabindex=-1 aria-hidden=true>
 <div class=track><div class=strip>
-<div class="slide clone" aria-hidden=true><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span><div class=sl-body><div class=sl-main><h3 class=sl-name>OpenSimplex<wbr>Noise</h3><p class=sl-head>Repeatable 2D, 3D and 4D noise for C#</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're a game developer who needs fast noise for terrain</li><li>you need 2D, 3D or 4D noise in C#, like heights or density</li><li>you regenerate the same content from a saved seed</li></ul></div><a class=sl-more tabindex=-1 href=https://github.com/Supprocom/OpenSimplexNoise/blob/main/README.md>Read more<span class=vh> about OpenSimplexNoise</span> <span aria-hidden=true>&rarr;</span></a></div><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span></div>
-<div class=slide><label class=arr for=b7><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>Native<wbr>Allocation<wbr>Management</h3><p class=sl-head>C# buffers the garbage collector leaves alone</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you write image, audio or simulation code in C#</li><li>you hand data from C# to native code or the GPU</li><li>part of your app must stay under a hard memory limit</li></ul></div><a class=sl-more href=https://github.com/Supprocom/NativeAllocationManagement/blob/main/README.md>Read more<span class=vh> about NativeAllocationManagement</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f2><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b1><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>Secrets</h3><p class=sl-head>Load secrets from .env files, swap providers later</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're building an app that keeps API keys in a .env file</li><li>each install of your app needs its own local settings</li><li>you'll move your secrets to an external provider later</li></ul></div><a class=sl-more href=https://github.com/Supprocom/Secrets/blob/main/README.md>Read more<span class=vh> about Secrets</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f3><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b2><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>MathBlocks</h3><p class=sl-head>Calculations from building blocks, on CPU or GPU</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you mine formulas on GPUs and need the same results on CPU</li><li>your .NET 10 app runs math on the CPU now, NVIDIA GPUs later</li><li>you share formulas with other tools as MathML</li></ul></div><a class=sl-more href=https://github.com/Supprocom/MathBlocks/blob/main/README.md>Read more<span class=vh> about MathBlocks</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f4><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b3><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>CSharp2CUDA</h3><p class=sl-head>Turn regular C# static methods into GPU code</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you have C# number-crunching code you'd like on a GPU</li><li>nobody on your team can write or review CUDA</li><li>you'd rather keep one copy of your math, in C#</li></ul></div><a class=sl-more href=https://github.com/Supprocom/CSharp2CUDA/blob/main/README.md>Read more<span class=vh> about CSharp2CUDA</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f5><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b4><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>JSON<wbr>ColdStore</h3><p class=sl-head>Store app data as JSON files, no database server</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you build a local app on EF Core, with no database server</li><li>your app keeps logs, history, messages or events</li><li>the data you keep on disk has to be encrypted</li></ul></div><a class=sl-more href=https://github.com/Supprocom/JSONColdStore/blob/main/README.md>Read more<span class=vh> about JSONColdStore</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f6><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b5><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>LlamaSharp.<wbr>ToolCall<wbr>Envelopes</h3><p class=sl-head>Let a local AI model answer or call tools</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you run a local AI model through LlamaSharp</li><li>you let the model call your own tools, like a weather lookup</li><li>your model's JSON replies sometimes come back broken</li></ul></div><a class=sl-more href=https://github.com/Supprocom/LlamaSharp.ToolCallEnvelopes/blob/main/README.md>Read more<span class=vh> about LlamaSharp.ToolCallEnvelopes</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f7><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class=slide><label class=arr for=b6><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name>OpenSimplex<wbr>Noise</h3><p class=sl-head>Repeatable 2D, 3D and 4D noise for C#</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're a game developer who needs fast noise for terrain</li><li>you need 2D, 3D or 4D noise in C#, like heights or density</li><li>you regenerate the same content from a saved seed</li></ul></div><a class=sl-more href=https://github.com/Supprocom/OpenSimplexNoise/blob/main/README.md>Read more<span class=vh> about OpenSimplexNoise</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f1><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
-<div class="slide clone" aria-hidden=true><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span><div class=sl-body><div class=sl-main><h3 class=sl-name>Native<wbr>Allocation<wbr>Management</h3><p class=sl-head>C# buffers the garbage collector leaves alone</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you write image, audio or simulation code in C#</li><li>you hand data from C# to native code or the GPU</li><li>part of your app must stay under a hard memory limit</li></ul></div><a class=sl-more tabindex=-1 href=https://github.com/Supprocom/NativeAllocationManagement/blob/main/README.md>Read more<span class=vh> about NativeAllocationManagement</span> <span aria-hidden=true>&rarr;</span></a></div><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span></div>
+<div class="slide clone" aria-hidden=true><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>OpenSimplex<wbr>Noise</span> <span class=pre-wrap><span class=pre tabindex=-1>pre-release</span><span class=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Repeatable 2D, 3D and 4D noise for C#</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're a game developer who needs fast noise for terrain</li><li>you need 2D, 3D or 4D noise in C#, like heights or density</li><li>you regenerate the same content from a saved seed</li></ul></div><a class=sl-more tabindex=-1 href=opensimplexnoise/>Read more<span class=vh> about OpenSimplexNoise</span> <span aria-hidden=true>&rarr;</span></a></div><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span></div>
+<div class=slide><label class=arr for=b7><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>Native<wbr>Allocation<wbr>Management</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-nativeallocationmanagement>pre-release</span><span class=pre-tip role=tooltip id=pre-nativeallocationmanagement>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>C# buffers the garbage collector leaves alone</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you write image, audio or simulation code in C#</li><li>you hand data from C# to native code or the GPU</li><li>part of your app must stay under a hard memory limit</li></ul></div><a class=sl-more href=nativeallocationmanagement/>Read more<span class=vh> about NativeAllocationManagement</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f2><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b1><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>Secrets</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-secrets>pre-release</span><span class=pre-tip role=tooltip id=pre-secrets>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Load secrets from .env files, swap providers later</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're building an app that keeps API keys in a .env file</li><li>each install of your app needs its own local settings</li><li>you'll move your secrets to an external provider later</li></ul></div><a class=sl-more href=secrets/>Read more<span class=vh> about Secrets</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f3><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b2><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>MathBlocks</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-mathblocks>pre-release</span><span class=pre-tip role=tooltip id=pre-mathblocks>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Calculations from building blocks, on CPU or GPU</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you mine formulas on GPUs and need the same results on CPU</li><li>your .NET 10 app runs math on the CPU now, NVIDIA GPUs later</li><li>you share formulas with other tools as MathML</li></ul></div><a class=sl-more href=mathblocks/>Read more<span class=vh> about MathBlocks</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f4><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b3><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>CSharp2CUDA</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-csharp2cuda>pre-release</span><span class=pre-tip role=tooltip id=pre-csharp2cuda>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Turn regular C# static methods into GPU code</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you have C# number-crunching code you'd like on a GPU</li><li>nobody on your team can write or review CUDA</li><li>you'd rather keep one copy of your math, in C#</li></ul></div><a class=sl-more href=csharp2cuda/>Read more<span class=vh> about CSharp2CUDA</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f5><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b4><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>JSON<wbr>ColdStore</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-jsoncoldstore>pre-release</span><span class=pre-tip role=tooltip id=pre-jsoncoldstore>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Store app data as JSON files, no database server</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you build a local app on EF Core, with no database server</li><li>your app keeps logs, history, messages or events</li><li>the data you keep on disk has to be encrypted</li></ul></div><a class=sl-more href=jsoncoldstore/>Read more<span class=vh> about JSONColdStore</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f6><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b5><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>LlamaSharp.<wbr>ToolCall<wbr>Envelopes</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-llamasharp-toolcallenvelopes>pre-release</span><span class=pre-tip role=tooltip id=pre-llamasharp-toolcallenvelopes>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Let a local AI model answer or call tools</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you run a local AI model through LlamaSharp</li><li>you let the model call your own tools, like a weather lookup</li><li>your model's JSON replies sometimes come back broken</li></ul></div><a class=sl-more href=llamasharp-toolcallenvelopes/>Read more<span class=vh> about LlamaSharp.ToolCallEnvelopes</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f7><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class=slide><label class=arr for=b6><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Previous product</span></label><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>OpenSimplex<wbr>Noise</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-opensimplexnoise>pre-release</span><span class=pre-tip role=tooltip id=pre-opensimplexnoise>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>Repeatable 2D, 3D and 4D noise for C#</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you're a game developer who needs fast noise for terrain</li><li>you need 2D, 3D or 4D noise in C#, like heights or density</li><li>you regenerate the same content from a saved seed</li></ul></div><a class=sl-more href=opensimplexnoise/>Read more<span class=vh> about OpenSimplexNoise</span> <span aria-hidden=true>&rarr;</span></a></div><label class=arr for=f1><span aria-hidden=true><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span><span class=vh>Next product</span></label></div>
+<div class="slide clone" aria-hidden=true><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M15.5 5 8.5 12l7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span><div class=sl-body><div class=sl-main><h3 class=sl-name><span class=lib-name>Native<wbr>Allocation<wbr>Management</span> <span class=pre-wrap><span class=pre tabindex=-1>pre-release</span><span class=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></h3><p class=sl-head>C# buffers the garbage collector leaves alone</p></div><div class=sl-use><p class="label sl-use-t">Useful to you if&hellip;</p><ul class=sl-pts><li>you write image, audio or simulation code in C#</li><li>you hand data from C# to native code or the GPU</li><li>part of your app must stay under a hard memory limit</li></ul></div><a class=sl-more tabindex=-1 href=nativeallocationmanagement/>Read more<span class=vh> about NativeAllocationManagement</span> <span aria-hidden=true>&rarr;</span></a></div><span class=arr><span><svg viewBox="0 0 24 24" width=16 height=16 aria-hidden=true focusable=false><path d="M8.5 5l7 7-7 7" fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round /></svg></span></span></div>
 </div></div>
 <div class=dots><label for=s1><span class=vh>NativeAllocationManagement</span></label><label for=s2><span class=vh>Secrets</span></label><label for=s3><span class=vh>MathBlocks</span></label><label for=s4><span class=vh>CSharp2CUDA</span></label><label for=s5><span class=vh>JSONColdStore</span></label><label for=s6><span class=vh>LlamaSharp.ToolCallEnvelopes</span></label><label for=s7><span class=vh>OpenSimplexNoise</span></label></div>
 </div>
@@ -90,14 +550,14 @@
 <label class="tier-card t-free" for=t-free><span class=dot aria-hidden=true></span><span><span class=tier-name>Free under AGPL-3.0</span><span class=tier-for id=t-free-for>For open source and personal projects</span></span><span class=price><span class=amt><strong>EUR 0</strong></span></span></label>
 <label class="tier-card t-small" for=t-small><span class=dot aria-hidden=true></span><span><span class=tier-name>Small &amp; Non-profit</span><span class=tier-for id=t-small-for>For businesses under 10 employees and under EUR 250k revenue, and for non-profits.</span></span><span class=price><span class=amt><strong>EUR 1</strong><span class=unit>/ month</span></span><span class=billed>only billed yearly</span><span class=vat>+ VAT where it applies</span></span><span class=bill><span class="bill-opt sb-y"><span class=dot aria-hidden=true></span><span>EUR 1 / month, billed yearly at EUR 12</span><span class=vat>+ VAT where it applies</span></span></span></label>
 <div class="tier-card t-ent">
-<label class=tier-head for=t-ent-m><span class=dot aria-hidden=true></span><span><span class=tier-name>Business</span><span class=tier-for id=t-ent-for>For businesses under 250 employees and under EUR 2.5M revenue.</span></span><span class=price><span class=amt><strong>EUR 100</strong><span class=unit>/ month</span></span><span class=vat>+ VAT where it applies</span><span class=or-year>or EUR 1,000 / year, <strong>2 months free</strong></span></span></label>
+<label class=tier-head for=t-ent-m><span class=dot aria-hidden=true></span><span><span class=tier-name>Business</span><span class=tier-for id=t-ent-for>For businesses under 250 employees and under EUR 50M revenue.</span></span><span class=price><span class=amt><strong>EUR 100</strong><span class=unit>/ month</span></span><span class=vat>+ VAT where it applies</span><span class=or-year>or EUR 1,000 / year, <strong>2 months free</strong></span></span></label>
 <div class=bill>
 <label class="bill-opt b-m" for=t-ent-m><span class=dot aria-hidden=true></span><span>EUR 100 / month, billed monthly</span><span class=vat>+ VAT where it applies</span></label>
 <label class="bill-opt b-y" for=t-ent-y><span class=dot aria-hidden=true></span><span>EUR 1,000 / year, <strong>2 months free</strong></span><span class=vat>+ VAT where it applies</span></label>
 </div>
 </div>
 <div class="tier-card t-large">
-<label class=tier-head for=t-large-m><span class=dot aria-hidden=true></span><span><span class=tier-name>Enterprise</span><span class=tier-for id=t-large-for>For businesses with 250 or more employees or EUR 2.5M or more revenue.</span></span><span class=price><span class=amt><strong>EUR 1,000</strong><span class=unit>/ month</span></span><span class=vat>+ VAT where it applies</span><span class=or-year>or EUR 10,000 / year, <strong>2 months free</strong></span></span></label>
+<label class=tier-head for=t-large-m><span class=dot aria-hidden=true></span><span><span class=tier-name>Enterprise</span><span class=tier-for id=t-large-for>For businesses with 250 or more employees or EUR 50M or more revenue.</span></span><span class=price><span class=amt><strong>EUR 1,000</strong><span class=unit>/ month</span></span><span class=vat>+ VAT where it applies</span><span class=or-year>or EUR 10,000 / year, <strong>2 months free</strong></span></span></label>
 <div class=bill>
 <label class="bill-opt lb-m" for=t-large-m><span class=dot aria-hidden=true></span><span>EUR 1,000 / month, billed monthly</span><span class=vat>+ VAT where it applies</span></label>
 <label class="bill-opt lb-y" for=t-large-y><span class=dot aria-hidden=true></span><span>EUR 10,000 / year, <strong>2 months free</strong></span><span class=vat>+ VAT where it applies</span></label>
@@ -107,8 +567,8 @@
 <div class="tiers ctiers" role=group aria-labelledby=tiers-title>
 <label class="tier-card t-cf" for=t-cfree><span class=dot aria-hidden=true></span><span><span class=tier-name>Free under AGPL-3.0</span><span class=tier-for id=t-cf-for>For client work that follows the AGPL-3.0.</span></span><span class=price><span class=amt><strong>EUR 0</strong></span></span></label>
 <label class="tier-card t-cs" for=t-client-s><span class=dot aria-hidden=true></span><span><span class=tier-name>Small &amp; Non-profit client</span></span><span class="price covered"><span class=billed><span>Covered by</span> <span>every subscription</span></span></span></label>
-<label class="tier-card t-ce" for=t-client-e><span class=dot aria-hidden=true></span><span><span class=tier-name>Business client</span><span class=tier-for id=t-ce-for>For clients under 250 employees and under EUR 2.5M revenue.</span></span><span class=price><span class=amt><strong>EUR 200</strong></span><span class=billed>one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span><span class=bill><span class="bill-opt cb-e"><span class=dot aria-hidden=true></span><span>EUR 200, one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span></span></label>
-<label class="tier-card t-cl" for=t-client-l><span class=dot aria-hidden=true></span><span><span class=tier-name>Enterprise client</span><span class=tier-for id=t-cl-for>For clients with 250 or more employees or EUR 2.5M or more revenue.</span></span><span class=price><span class=amt><strong>EUR 2,000</strong></span><span class=billed>one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span><span class=bill><span class="bill-opt cb-l"><span class=dot aria-hidden=true></span><span>EUR 2,000, one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span></span></label>
+<label class="tier-card t-ce" for=t-client-e><span class=dot aria-hidden=true></span><span><span class=tier-name>Business client</span><span class=tier-for id=t-ce-for>For clients under 250 employees and under EUR 50M revenue.</span></span><span class=price><span class=amt><strong>EUR 200</strong></span><span class=billed>one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span><span class=bill><span class="bill-opt cb-e"><span class=dot aria-hidden=true></span><span>EUR 200, one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span></span></label>
+<label class="tier-card t-cl" for=t-client-l><span class=dot aria-hidden=true></span><span><span class=tier-name>Enterprise client</span><span class=tier-for id=t-cl-for>For clients with 250 or more employees or EUR 50M or more revenue.</span></span><span class=price><span class=amt><strong>EUR 2,000</strong></span><span class=billed>one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span><span class=bill><span class="bill-opt cb-l"><span class=dot aria-hidden=true></span><span>EUR 2,000, one-time, this calendar year</span><span class=vat>+ VAT where it applies</span></span></span></label>
 </div>
 <button class="go go-off" type=button disabled>Choose a tier to continue</button>
 <form class="paid paid-small" method=get action="https://buy.polar.sh/polar_cl_L69tG2SUppPUI3QuEtGbzahu7xtRSawNZI5Ck3wg5GP">
@@ -122,16 +582,16 @@
 <form class="paid paid-ent-m" method=get action="https://buy.polar.sh/polar_cl_qoDItpfa2Kx3MytxodocqPv9D9fu1l9j7hqMd0WkY71">
 <label class=confirm for=acc-ent-m><input type=checkbox id=acc-ent-m required><span>I accept the <a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>Supprocom Commercial License</a>.</span></label>
 <label class=confirm for=biz-ent-m><input type=checkbox id=biz-ent-m required><span>I am buying this license for the purposes of my trade, business, craft or profession, or for an organisation I am authorised to act for. I am not buying as a consumer or for personal use, and the details I give at checkout are true.</span></label>
-<label class=confirm for=size-ent-m><input type=checkbox id=size-ent-m required><span>The business I am buying for has fewer than 250 employees and had less than EUR 2.5 million revenue in its last financial year.</span></label>
-<label class=confirm for=cli-ent-m><input type=checkbox id=cli-ent-m required><span>I am aware that if I have business clients with 250 or more employees or EUR 2.5 million or more revenue, I have to either upgrade my subscription or purchase a client license.</span></label>
+<label class=confirm for=size-ent-m><input type=checkbox id=size-ent-m required><span>The business I am buying for has fewer than 250 employees and had less than EUR 50 million revenue in its last financial year.</span></label>
+<label class=confirm for=cli-ent-m><input type=checkbox id=cli-ent-m required><span>I am aware that if I have business clients with 250 or more employees or EUR 50 million or more revenue, I have to either upgrade my subscription or purchase a client license.</span></label>
 <button class=go type=submit>Continue to checkout <span aria-hidden=true>&rarr;</span></button>
 <p class=fine>Payment on Polar's secure checkout.</p>
 </form>
 <form class="paid paid-ent-y" method=get action="https://buy.polar.sh/polar_cl_aJsvVM0jjrlkfQcEpQJhOTRfzG8N0F05dBhb349D1MX">
 <label class=confirm for=acc-ent-y><input type=checkbox id=acc-ent-y required><span>I accept the <a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>Supprocom Commercial License</a>.</span></label>
 <label class=confirm for=biz-ent-y><input type=checkbox id=biz-ent-y required><span>I am buying this license for the purposes of my trade, business, craft or profession, or for an organisation I am authorised to act for. I am not buying as a consumer or for personal use, and the details I give at checkout are true.</span></label>
-<label class=confirm for=size-ent-y><input type=checkbox id=size-ent-y required><span>The business I am buying for has fewer than 250 employees and had less than EUR 2.5 million revenue in its last financial year.</span></label>
-<label class=confirm for=cli-ent-y><input type=checkbox id=cli-ent-y required><span>I am aware that if I have business clients with 250 or more employees or EUR 2.5 million or more revenue, I have to either upgrade my subscription or purchase a client license.</span></label>
+<label class=confirm for=size-ent-y><input type=checkbox id=size-ent-y required><span>The business I am buying for has fewer than 250 employees and had less than EUR 50 million revenue in its last financial year.</span></label>
+<label class=confirm for=cli-ent-y><input type=checkbox id=cli-ent-y required><span>I am aware that if I have business clients with 250 or more employees or EUR 50 million or more revenue, I have to either upgrade my subscription or purchase a client license.</span></label>
 <button class=go type=submit>Continue to checkout <span aria-hidden=true>&rarr;</span></button>
 <p class=fine>Payment on Polar's secure checkout.</p>
 </form>
@@ -154,7 +614,7 @@
 <label class=confirm for=acc-client-e><input type=checkbox id=acc-client-e required><span>I accept the <a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>Supprocom Commercial License</a>.</span></label>
 <label class=confirm for=sub-client-e><input type=checkbox id=sub-client-e required><span>I hold an active Supprocom subscription, and I understand that a client license covers work for this client only while it is active.</span></label>
 <label class=confirm for=biz-client-e><input type=checkbox id=biz-client-e required><span>I am buying this license for work for the client named above, for the purposes of my trade, business, craft or profession, or for an organisation I am authorised to act for. I am not buying as a consumer or for personal use, and the details I give at checkout are true.</span></label>
-<label class=confirm for=size-client-e><input type=checkbox id=size-client-e required><span>The client named above has fewer than 250 employees and had less than EUR 2.5 million revenue in its last financial year.</span></label>
+<label class=confirm for=size-client-e><input type=checkbox id=size-client-e required><span>The client named above has fewer than 250 employees and had less than EUR 50 million revenue in its last financial year.</span></label>
 <button class=go type=submit>Continue to checkout <span aria-hidden=true>&rarr;</span></button>
 <p class=fine>Payment on Polar's secure checkout.</p>
 </form>
@@ -184,7 +644,7 @@
 <div class=term><h3>Payment through Polar</h3><p>The libraries and their license are ours. Polar (polar.sh) is our reseller and merchant of record: you buy through Polar's checkout, under <a href=https://polar.sh/legal/checkout-buyer-terms>Polar's buyer terms</a>, and Polar takes the payment and handles VAT and invoices.</p></div>
 <div class=term><h3>Renewal and cancelling</h3><p>A subscription renews automatically, monthly or yearly, depending on tier, and Polar charges you at each renewal until you cancel. Cancel any time in Polar's customer portal, linked from Polar's order emails: the subscription stays active to the end of the period you paid for and doesn't renew. A client license is charged once.</p></div>
 <div class=term><h3>Changing tier</h3><p>Move to another tier, or between monthly and yearly, in Polar's customer portal. Within monthly or within yearly, the price difference for the rest of the period goes on your next invoice. Between monthly and yearly, it's charged right away.</p></div>
-<div class=term><h3>What you can't do</h3><p>You can't sell or license the libraries on their own or train AI models on them, and you keep the copyright notices. Building and selling your own products with them is fine.</p></div>
+<div class=term><h3>What you can't do</h3><p>You can't sell or license the libraries on their own, and you keep the copyright notices. Building and selling your own products with them is fine.</p></div>
 <div class=term><h3>The full terms</h3><p>The license text is in the COMMERCIAL-LICENSE file of each repository, and that file controls. <a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>Read the full license text</a>.</p></div>
 </div>
 </section>
@@ -195,14 +655,13 @@
 <div><h3>Do I need one license per project, developer or product?</h3><p>No, one subscription covers every Supprocom project, everyone who works for your business and all your products, while it's ongoing. Each separate company needs its own.</p></div>
 <div><h3>I'm a contractor for a company that already has one. Do I need my own?</h3><p>No, while you work for them, their license covers what you build and deliver for them. For other clients or your own products, you need your own subscription, with a client license for any client above its tier, or the AGPL-3.0.</p></div>
 <div><h3>Who counts as an employee?</h3><p>Only people your business employs on an employment contract. Contractors, owners it doesn't employ, and anyone on another kind of contract don't count.</p></div>
-<div><h3>My business grew. What now?</h3><p>When it reaches 10 employees or EUR 250k revenue, move to Business in Polar's customer portal. At 250 employees or EUR 2.5M revenue, move to Enterprise the same way.</p></div>
+<div><h3>My business grew. What now?</h3><p>When it reaches 10 employees or EUR 250k revenue, move to Business in Polar's customer portal. At 250 employees or EUR 50M revenue, move to Enterprise the same way.</p></div>
 <div><h3>I took on a bigger client. What do I need?</h3><p>Before you deliver to them, upgrade your subscription to their tier or buy a client license for that client. A client license covers everything you deliver to that client in the calendar year you buy it, while your subscription is active.</p></div>
 <div><h3>Do I need a subscription for a client license?</h3><p>Yes. A client license is bought on top of an active Supprocom subscription, for a client above your subscription's tier. It covers everything you build with Supprocom libraries for that client and deliver to it in the calendar year you buy it, while your subscription is active. It costs EUR 200 or EUR 2,000 + VAT, by the client's tier.</p></div>
 <div><h3>Can my clients change what I deliver?</h3><p>Yes. They may change and distribute it, as long as its Supprocom libraries stay on the minor version you delivered. Changing the libraries themselves, or using them in anything else, needs their own license.</p></div>
 <div><h3>What happens to software I already delivered if I stop?</h3><p>Nothing. Copies delivered while you were subscribed stay licensed for your clients and users.</p></div>
 <div><h3>Do I get invoices?</h3><p>Yes, from Polar. As our reseller and merchant of record, Polar issues your invoice or receipt, with any VAT on it. In Polar's customer portal you can add your company name, tax ID and billing address to an invoice.</p></div>
 <div><h3>Does a GitHub sponsorship give me the license?</h3><p>No, sponsoring mkn8rn on GitHub is a donation. Only a subscription on this page gives the license, with a client license for a client above its tier.</p></div>
-<div><h3>Can I use AI coding assistants on code that uses these libraries?</h3><p>Yes, if you take reasonable steps so the provider doesn't train on your code, such as turning training off.</p></div>
 <div><h3>I'm using it for a personal project. Do I need this?</h3><p>No, you can use it for free under the AGPL-3.0, as long as you follow its terms. The commercial license is only for businesses that don't want to follow them.</p></div>
 <div><h3>How do I contact you?</h3><p>Write to <a href=mailto:supprocom@mkn8rn.com>supprocom@mkn8rn.com</a>, with questions before or after you buy, or with procurement paperwork.</p></div>
 </div>

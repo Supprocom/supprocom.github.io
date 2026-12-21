@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://supprocom.mkn8rn.com/sitemap.xml

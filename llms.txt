@@ -1,0 +1,31 @@
+# Supprocom
+
+The Supprocom Commercial License: use every Supprocom .NET library in closed-source products, while your subscription is ongoing.
+You can already use and fork everything for free under the AGPL-3.0.
+
+## Libraries
+
+- [NativeAllocationManagement](https://supprocom.mkn8rn.com/nativeallocationmanagement/): C# buffers the garbage collector leaves alone. Source: https://github.com/Supprocom/NativeAllocationManagement
+- [Secrets](https://supprocom.mkn8rn.com/secrets/): Load secrets from .env files, swap providers later. Source: https://github.com/Supprocom/Secrets
+- [MathBlocks](https://supprocom.mkn8rn.com/mathblocks/): Calculations from building blocks, on CPU or GPU. Source: https://github.com/Supprocom/MathBlocks
+- [CSharp2CUDA](https://supprocom.mkn8rn.com/csharp2cuda/): Turn regular C# static methods into GPU code. Source: https://github.com/Supprocom/CSharp2CUDA
+- [JSONColdStore](https://supprocom.mkn8rn.com/jsoncoldstore/): Store app data as JSON files, no database server. Source: https://github.com/Supprocom/JSONColdStore
+- [LlamaSharp.ToolCallEnvelopes](https://supprocom.mkn8rn.com/llamasharp-toolcallenvelopes/): Let a local AI model answer or call tools. Source: https://github.com/Supprocom/LlamaSharp.ToolCallEnvelopes
+- [OpenSimplexNoise](https://supprocom.mkn8rn.com/opensimplexnoise/): Repeatable 2D, 3D and 4D noise for C#. Source: https://github.com/Supprocom/OpenSimplexNoise
+
+## Tiers
+
+- Free under AGPL-3.0: For open source and personal projects. EUR 0
+- Small & Non-profit: For businesses under 10 employees and under EUR 250k revenue, and for non-profits. EUR 1 / month, billed yearly at EUR 12, + VAT where it applies
+- Business: For businesses under 250 employees and under EUR 50M revenue. EUR 100 / month, billed monthly, or EUR 1,000 / year, 2 months free, + VAT where it applies
+- Enterprise: For businesses with 250 or more employees or EUR 50M or more revenue. EUR 1,000 / month, or EUR 10,000 / year, 2 months free, + VAT where it applies
+- Small & Non-profit client: Covered by every subscription
+- Business client: For clients under 250 employees and under EUR 50M revenue. EUR 200, one-time, this calendar year, + VAT where it applies
+- Enterprise client: For clients with 250 or more employees or EUR 50M or more revenue. EUR 2,000, one-time, this calendar year, + VAT where it applies
+
+## Links
+
+- [Tiers, prices and checkout](https://supprocom.mkn8rn.com/)
+- [License text](https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE)
+- [All repositories](https://github.com/orgs/Supprocom/repositories)
+- Contact: supprocom@mkn8rn.com

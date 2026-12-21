@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<meta name=theme-color content=#090c0a>
+<meta name=description content="NAM keeps buffers in native memory, outside the managed heap, so the GC never scans, moves or collects them.">
+<title>NativeAllocationManagement: C# buffers the garbage collector leaves alone | Supprocom</title>
+<link rel=canonical href="https://supprocom.mkn8rn.com/nativeallocationmanagement/">
+<meta property=og:title content="NativeAllocationManagement: C# buffers the garbage collector leaves alone | Supprocom">
+<meta property=og:description content="NAM keeps buffers in native memory, outside the managed heap, so the GC never scans, moves or collects them.">
+<meta property=og:url content="https://supprocom.mkn8rn.com/nativeallocationmanagement/">
+<meta property=og:type content=website>
+<meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
+<meta name=twitter:card content=summary>
+<link rel=icon href=../security/avatar.png>
+<link rel=stylesheet href="../store.css?v=2026-12-21.5">
+</head>
+<body>
+<a class=skip href=#main-content>Skip to content</a>
+<header class="top wrap">
+<a class="brand label" href=../><img src=../security/avatar.png alt=""><span>supprocom</span></a>
+<nav class="nav label" aria-label="Main navigation"><a href=../#terms>Before you buy</a></nav>
+</header>
+
+<main id=main-content>
+<section class="doc-head wrap" aria-labelledby=intro-title>
+<p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
+<h1 id=intro-title><span class=lib-name>Native<wbr>Allocation<wbr>Management</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span><span class=sub>C# buffers the garbage collector leaves alone</span></h1>
+<p class=lead>Building this yourself means native memory with ownership rules the compiler checks: pools, arenas, transfers, budgets, and an analyzer that catches use after return. An AI assistant gets you a first version quickly; the real work is the cases below, and then keeping it working. Or you skip the problem for a subscription that costs a small part of your revenue or your payroll.</p>
+</section>
+
+<section class="section wrap" id=problem aria-labelledby=problem-title>
+<div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
+<div class=prose>
+<p>Every C# service that handles real load allocates large buffers: request bodies, batches, payloads, caches. They live on the GC heap, and the runtime decides when to collect them. A collection stops your threads at a moment you didn't pick, for as long as it takes. Under load, those pauses throttle your service as latency spikes. You can tune the collector, but you can't choose when or how it stops you.</p>
+<p>Management asks for speed increases in the service because infrastructure costs are too high or customer feedback suggests the service takes too long. Then the usual answers arrive, and each costs more than the problem. Maybe someone floats solutions as extreme as a rewrite in Rust: new hires, new processes, new tooling nobody on the team knows, and months before anything ships. Or the team reaches for the alternatives, and all of them are bad. Unsafe code goes in "just this once", and then the incidents go exponential: memory corruption that surfaces in production, far from the line that caused it. Pooling looks safer, but a pooled managed array is only a promise: returning it doesn't stop your code from writing to it, the next renter can get the same array, and your old reference then silently overwrites its data, with no exception and no warning. Tuning the collector moves the pauses around without removing them, and adding servers spreads them across more machines while raising the bill you were asked to cut.</p>
+<p>It's 45 minutes until your shift ends, and you're looking at a pull request from a colleague, or an agent, that introduces an architectural calamity which, by some miracle, still compiles and keeps CI green. On Slack, someone has posted a new GC-free C# compiler from Hacker News that promises massive speedups, and, worse, your manager has seen it. You start wishing C# had memory optimizations that just worked: ones that wouldn't make the product that pays your salary implode, or explode the maintenance surface of every new feature.</p>
+<h3 class="label col-h fix-h">How NativeAllocationManagement removes the cause</h3>
+<p>NAM works today, in the C# you already have: plain .NET 10 code in one NuGet package, built by the standard C# compiler and run by the standard .NET runtime, with no new language, no special compiler and no native binaries. Next to a rewrite in Rust, it's the mature choice: the language, compiler and runtime your team has trusted for over twenty years, and most importantly: uses today. It keeps buffers in native memory, outside the managed heap, so the GC never scans, moves or collects them: that memory adds nothing to your pauses. In the repository's voxel demo, the same work took about half the CPU time per request (graph below).</p>
+<p>Ownership is checked twice. At compile time, a bundled Roslyn analyzer turns mistakes such as using a span after its buffer was returned into errors. At run time, stale handles are rejected instead of reading reused memory.</p>
+<pre class=code><code>error NAM1051: Span 'values' comes from a NAM lease and is used after 'lease.Dispose()'.
+A span carries no ownership; take a new span from a current lease.</code></pre>
+</div>
+<figure class=flow><figcaption class=g-t>A request&rsquo;s buffers, with and without NAM</figcaption><div class=fl-lane><p class=fl-name>Safe C#</p><ol class=fl-steps><li class="fl-s">Allocate the request&rsquo;s buffers on the GC heap</li><li class="fl-s">The GC tracks them until a collection frees them</li><li class="fl-s">Collections stop your threads</li></ol></div><div class=fl-lane><p class=fl-name>NAM</p><ol class=fl-steps><li class="fl-s hi">Rent the request&rsquo;s buffers from a native arena</li><li class="fl-s hi">Reset the arena in one call when the request ends</li><li class="fl-s hi">The GC never sees them</li></ol></div></figure>
+</section>
+
+<section class="section wrap" id=use aria-labelledby=use-title>
+<div class=bar><h2 class=label id=use-title>02 / useful to you if&hellip;</h2></div>
+<ul class="list uses"><li><strong>you write image, audio or simulation code in C#</strong>Rent a scratch buffer per frame or per request from a pool or arena, and reset it in one call, without allocating on the GC heap.</li><li><strong>you hand data from C# to native code or the GPU</strong>Write results once, straight into the native buffer that native code or the GPU reads, instead of building a managed array and copying it over.</li><li><strong>part of your app must stay under a hard memory limit</strong>Give a component a <code>NativeMemoryBudget</code>: work that would exceed it is refused before it starts.</li></ul>
+</section>
+
+<section class="section wrap" id=measured aria-labelledby=measured-title>
+<div class=bar><h2 class=label id=measured-title>03 / measured</h2></div>
+<figure class=graph><figcaption class=g-t>Voxel meshing demo: time per 256 MiB request, one worker (lower is better)</figcaption><div class=gbars role=img aria-label="Safe C#: 103.4 ms; NAM: 50.6 ms"><div class=gr><span class=gl>Safe C#</span><span class=gt><span class="gb" style="width:100.00%"></span></span><span class=gv>103.4 ms</span></div><div class=gr><span class=gl>NAM</span><span class=gt><span class="gb hi" style="width:48.94%"></span></span><span class=gv>50.6 ms</span></div></div><p class=g-note><strong>2.05x</strong> faster</p><p class=g-cap>The repository's voxel demo does the same work twice, once in safe C# (no unsafe code, no native memory) and once with NAM, and checks that both produce identical output. Measured with NAM 0.3.0: process CPU time per request, one worker, 256 MiB requests, median of 9 requests in each of several interleaved rounds. 2.05x is the median of the rounds' ratios; single rounds gave 1.88x to 2.16x. Intel i5-7600K, Linux, host load 5 to 17. Your workload will differ: measure your own.</p></figure><figure class=graph><figcaption class=g-t>Packing one 16-chunk cycle for the GPU: thread CPU time (lower is better)</figcaption><div class=gbars role=img aria-label="Safe C#: 14.0 ms; NAM: 5.1 ms"><div class=gr><span class=gl>Safe C#</span><span class=gt><span class="gb" style="width:100.00%"></span></span><span class=gv>14.0 ms</span></div><div class=gr><span class=gl>NAM</span><span class=gt><span class="gb hi" style="width:36.43%"></span></span><span class=gv>5.1 ms</span></div></div><p class=g-cap>The packing step alone, timed in a microbenchmark during the same NAM 0.3.0 work as the graph above. Both versions run the same meshing code before this step, so this is where the difference shows.</p></figure>
+</section>
+
+<section class="section wrap" id=skip aria-labelledby=skip-title>
+<div class=bar><h2 class=label id=skip-title>04 / what you skip</h2></div>
+<div class=rows><p><strong>Shipped code</strong> 48,738 lines of C# in 88 files. Library, analyzers and code fixes.</p><p><strong>Tests</strong> 59,546 lines, 1,940 test methods.</p></div><div class=prose><p class=small>Non-blank lines of C# in the public repository.</p></div>
+</section>
+
+<section class="section wrap" id=start aria-labelledby=start-title>
+<div class=bar><h2 class=label id=start-title>05 / get started</h2></div>
+<div class=prose><p>Install it and read the documentation in the README on GitHub.</p><p><a href=https://github.com/Supprocom/NativeAllocationManagement/blob/main/README.md target=_blank rel=noreferrer>NativeAllocationManagement README on GitHub <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=limits aria-labelledby=limits-title>
+<div class=bar><h2 class=label id=limits-title>06 / limits</h2></div>
+<div class=prose><ul class=checks><li><span>Element types must be unmanaged: numbers and structs without reference fields (<code>NativeConcurrentPool&lt;T&gt;</code> is the exception).</span></li><li><span>If allocation isn't a measured bottleneck, plain C# is the better choice.</span></li><li><span>Targets .NET 10.</span></li></ul></div>
+</section>
+
+<section class="section wrap" id=license aria-labelledby=license-title>
+<div class=bar><h2 class=label id=license-title>07 / license</h2></div>
+<div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=related aria-labelledby=related-title>
+<div class=bar><h2 class=label id=related-title>08 / see also</h2></div>
+<div class=prose><p><a href=../csharp2cuda/>CSharp2CUDA <span aria-hidden=true>&rarr;</span></a></p><p><a href=../opensimplexnoise/>OpenSimplexNoise <span aria-hidden=true>&rarr;</span></a></p><p><a href=../jsoncoldstore/>JSONColdStore <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
+</footer>
+</body>
+</html>
