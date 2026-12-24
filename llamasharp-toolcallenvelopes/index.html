@@ -5,16 +5,17 @@
 <meta name=viewport content="width=device-width, initial-scale=1">
 <meta name=theme-color content=#090c0a>
 <meta name=description content="You describe each tool with a JSON Schema.">
-<title>LlamaSharp.ToolCallEnvelopes: Let a local AI model answer or call tools | Supprocom</title>
+<title>LlamaSharp.ToolCallEnvelopes: Tool calls from a local model that your code can trust | Supprocom</title>
 <link rel=canonical href="https://supprocom.mkn8rn.com/llamasharp-toolcallenvelopes/">
-<meta property=og:title content="LlamaSharp.ToolCallEnvelopes: Let a local AI model answer or call tools | Supprocom">
+<meta property=og:title content="LlamaSharp.ToolCallEnvelopes: Tool calls from a local model that your code can trust | Supprocom">
 <meta property=og:description content="You describe each tool with a JSON Schema.">
 <meta property=og:url content="https://supprocom.mkn8rn.com/llamasharp-toolcallenvelopes/">
 <meta property=og:type content=website>
 <meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
 <meta name=twitter:card content=summary>
 <link rel=icon href=../security/avatar.png>
-<link rel=stylesheet href="../store.css?v=2026-12-21.5">
+<link rel=stylesheet href="../store.css?v=2026-12-22.7">
+<style>#limits .checks li::before{content:"\2013";color:var(--gray)}</style>
 </head>
 <body>
 <a class=skip href=#main-content>Skip to content</a>
@@ -26,60 +27,76 @@
 <main id=main-content>
 <section class="doc-head wrap" aria-labelledby=intro-title>
 <p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
-<h1 id=intro-title><span class=lib-name>LlamaSharp.<wbr>ToolCall<wbr>Envelopes</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span><span class=sub>Let a local AI model answer or call tools</span></h1>
-<p class=lead>Building this yourself means a grammar, a prompt and a parser that always agree, argument validation against JSON Schema, retries, and a tool loop. An AI assistant gets you a first version quickly; the real work is the cases below, and then keeping it working. Or you skip the problem for a subscription that costs a small part of your revenue or your payroll.</p>
+<h1 id=intro-title><span class=lib-name>LlamaSharp.<wbr>ToolCall<wbr>Envelopes</span><span class=sub>Tool calls from a local model that your code can trust</span></h1>
+<div class=prose style="margin-top:24px">
+<pre class=code><code>dotnet add package Supprocom.LlamaSharp.ToolCallEnvelopes</code></pre>
+</div>
+<p style="margin:20px 0 0"><span class=pre-wrap style=margin-left:0><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></p>
+<p class=lead>A tool call from your local model reaches your code only if the tool exists and the arguments fit. Building that yourself means a grammar, a prompt and a parser that always agree, argument checks, retries and a tool loop. Or you subscribe, and it's done.</p>
 </section>
 
 <section class="section wrap" id=problem aria-labelledby=problem-title>
 <div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
 <div class=prose>
-<p>Teams want AI features that work with customer data: answer a question about an order, look up an account, file a ticket. Legal, a customer contract or the data itself often rules out sending that data to a hosted model, so the model runs on your own hardware, and the feature needs it to call your tools. A local model asked for a JSON tool call sometimes stops halfway, adds a trailing comma, or puts a sentence before the JSON, and your parser throws:</p>
-<pre class=code><code>System.Text.Json.JsonReaderException: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed.
-System.Text.Json.JsonReaderException: The JSON object contains a trailing comma at the end which is not supported in this mode.
-System.Text.Json.JsonReaderException: 'S' is an invalid start of a value.</code></pre>
+<p>A local model asked for a JSON tool call sometimes stops halfway, adds a trailing comma, or opens with "Sure!". Your parser then throws:</p>
+<pre class=code><code>System.Text.Json.JsonReaderException: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 36.
+System.Text.Json.JsonReaderException: The JSON object contains a trailing comma at the end which is not supported in this mode. Change the reader options. LineNumber: 0 | BytePositionInLine: 7.
+System.Text.Json.JsonReaderException: 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.</code></pre>
 <p>And JSON that parses can still name a tool that doesn't exist, or pass arguments your tool can't take.</p>
-<p>That's how it comes up in the go/no-go meeting for the assistant. Sales wants to know why it broke in front of a customer last week. Someone proposes a hosted model API: it can constrain output to a JSON Schema, but every request would send the prompt, and the customer data in it, to someone else's servers, which is the reason the model runs locally in the first place. Someone proposes a bigger model: more memory, slower answers, and still no guarantee of valid JSON. Someone proposes stricter prompting and a catch block, which is what broke last week. The engineer who knows LlamaSharp points out that it can constrain sampling with a GBNF grammar, but writing and maintaining it by hand is the work listed at the top of this page, redone every time a tool changes. The feature moves to next quarter's roadmap.</p>
+<p>A hosted model API can hold its output to a JSON Schema for you, but the prompt, and any customer data in it, goes to someone else's servers. Asking again only helps once something has noticed the reply is wrong, and a wrong tool name parses fine. LlamaSharp can hold the model to a grammar, which is the right idea; you then keep grammar, prompt and parser in step by hand.</p>
+<p>ToolCallEnvelopes builds all three from your tools' JSON Schemas, and refuses, up front, any schema keyword it can't enforce.</p>
+<table class=cmp><thead><tr><td></td><th scope=col>Your customers' data</th><th scope=col>A broken reply</th><th scope=col>A wrong tool or wrong arguments</th></tr></thead><tbody><tr><th scope=row>Prompt a local model and parse</th><td data-l="Your customers&#x27; data">Stays with you</td><td data-l="A broken reply">Your parser throws</td><td data-l="A wrong tool or wrong arguments">Reaches your code, unless you check</td></tr><tr><th scope=row>A hosted model with a JSON Schema</th><td data-l="Your customers&#x27; data">Goes to someone else's servers</td><td data-l="A broken reply">Prevented, unless the reply is cut off</td><td data-l="A wrong tool or wrong arguments">Prevented</td></tr><tr><th scope=row>A grammar you write by hand</th><td data-l="Your customers&#x27; data">Stays with you</td><td data-l="A broken reply">Prevented, unless the reply is cut off</td><td data-l="A wrong tool or wrong arguments">Only what a grammar can say</td></tr><tr class=us><th scope=row>ToolCallEnvelopes</th><td data-l="Your customers&#x27; data">Stays with you</td><td data-l="A broken reply">Refused, and the library's tool loop asks again</td><td data-l="A wrong tool or wrong arguments">Never reaches your tool</td></tr></tbody></table>
+<p>The loop asks once more by default. If that reply is broken too, you get an error and no tool runs. We damaged valid tool calls at random 300,000 times, and the parser let no broken call through.</p>
 <h3 class="label col-h fix-h">How LlamaSharp.ToolCallEnvelopes removes the cause</h3>
-<p>LlamaSharp.ToolCallEnvelopes works today, with the LlamaSharp setup you already have: one NuGet package for .NET 10, with no dependencies of its own, and your model loading, sampling and chat template stay in your adapter. Next to a hosted API or a grammar you maintain by hand, the data stays on your hardware, and the code stays in the LlamaSharp and C# your team already uses.</p>
-<p>You describe each tool with a JSON Schema. The library compiles one plan that holds the prompt, a GBNF grammar, the parser and the argument validator together, so the model can't be prompted for one shape and parsed as another. With the grammar attached, the sampler can only produce text the grammar allows. Every tool call is validated before your code runs it, and invalid output is retried (2 attempts per turn by default).</p>
+<p>LlamaSharp.ToolCallEnvelopes works today, with the LlamaSharp setup you already have: one NuGet package for .NET 10, with no dependencies of its own, and your model loading, sampling and chat template stay in your adapter. Your data stays on your hardware.</p>
+<p>Prompt, grammar and parser come from one compiled plan, so the model can't be prompted for one shape and parsed as another. With the grammar attached, the sampler can only produce text the grammar allows. The library can also run the loop for you: it asks your model through your adapter, runs your tool with the checked arguments, and retries invalid output (2 attempts per turn by default).</p>
+<pre class=code><code>using LlamaSharp.ToolCallEnvelopes;
+
+var forecast = ToolDefinition.Parse("get_forecast", "Gets the forecast for one city.", """
+    {"type":"object","properties":{"city":{"type":"string"},
+     "days":{"type":"integer","minimum":1,"maximum":7}},
+     "required":["city","days"],"additionalProperties":false}
+    """);
+var turn = ToolEnvelopePlan.Compile([forecast])
+    .CreateTurn("Use tools.", [ToolMessage.User("Weather in Zagreb this month?")]);
+
+// Your adapter gives turn.Prompt and turn.Grammar to LlamaSharp. The model replies:
+var reply = """{"tool_calls":[{"name":"get_forecast","arguments":{"city":"Zagreb","days":30}}]}""";
+if (!turn.TryParse(reply, out _, out var error))
+    Console.WriteLine($"{error.Code} at {error.JsonPointer}"); // SchemaViolation at /tool_calls/0/arguments/days</code></pre>
 </div>
 <figure class=flow><figcaption class=g-t>A tool call, with and without ToolCallEnvelopes</figcaption><div class=fl-lane><p class=fl-name>Prompt and parse by hand</p><ol class=fl-steps><li class="fl-s">The prompt asks for JSON</li><li class="fl-s">The model writes whatever it samples</li><li class="fl-s">The parser throws, or a bad call reaches your code</li></ol></div><div class=fl-lane><p class=fl-name>ToolCallEnvelopes</p><ol class=fl-steps><li class="fl-s hi">One plan from your tools' schemas</li><li class="fl-s hi">The model writes only what the grammar allows</li><li class="fl-s hi">Arguments validated, invalid output retried</li><li class="fl-s hi">Your tool runs</li></ol></div></figure>
 </section>
 
 <section class="section wrap" id=use aria-labelledby=use-title>
 <div class=bar><h2 class=label id=use-title>02 / useful to you if&hellip;</h2></div>
-<ul class="list uses"><li><strong>you run a local AI model through LlamaSharp</strong>The library supplies each turn's prompt and grammar.</li><li><strong>you let the model call your own tools, like a weather lookup</strong>Define <code>get_weather</code> with a schema; the runner validates <code>city</code> and <code>unit</code> before calling your code.</li></ul>
+<ul class="list uses"><li><strong>you run a local AI model through LlamaSharp</strong>The library supplies each turn's prompt and grammar.</li><li><strong>you let the model call your own tools, like a weather lookup</strong>Give each tool a name, a description and a JSON Schema.</li></ul>
 </section>
 
 <section class="section wrap" id=skip aria-labelledby=skip-title>
-<div class=bar><h2 class=label id=skip-title>03 / what you skip</h2></div>
-<div class=rows><p><strong>Shipped code</strong> 5,213 lines of C# in 33 files.</p><p><strong>Tests</strong> 5,963 lines, 169 test methods.</p></div><div class=prose><p class=small>Non-blank lines of C# in the public repository.</p></div>
-</section>
-
-<section class="section wrap" id=start aria-labelledby=start-title>
-<div class=bar><h2 class=label id=start-title>04 / get started</h2></div>
-<div class=prose><p>Install it and read the documentation in the README on GitHub.</p><p><a href=https://github.com/Supprocom/LlamaSharp.ToolCallEnvelopes/blob/main/README.md target=_blank rel=noreferrer>LlamaSharp.ToolCallEnvelopes README on GitHub <span aria-hidden=true>&rarr;</span></a></p></div>
+<div class=bar><h2 class=label id=skip-title>03 / what we tried, to break it</h2></div>
+<div class=prose style="margin-top:28px"><p>A model can stop in the middle of a reply. We took 2,400 valid replies and cut each one off at every possible place: 366,796 broken replies. The parser accepted none of them.</p></div>
 </section>
 
 <section class="section wrap" id=limits aria-labelledby=limits-title>
-<div class=bar><h2 class=label id=limits-title>05 / limits</h2></div>
+<div class=bar><h2 class=label id=limits-title>04 / limits</h2></div>
 <div class=prose><ul class=checks><li><span>Tool calls run one after another.</span></li><li><span>Every call it hands to your code names a known tool with schema-valid arguments; which tool and which values remain the model's choice.</span></li></ul></div>
 </section>
 
 <section class="section wrap" id=license aria-labelledby=license-title>
-<div class=bar><h2 class=label id=license-title>06 / license</h2></div>
+<div class=bar><h2 class=label id=license-title>05 / license</h2></div>
 <div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
 </section>
 
 <section class="section wrap" id=related aria-labelledby=related-title>
-<div class=bar><h2 class=label id=related-title>07 / see also</h2></div>
+<div class=bar><h2 class=label id=related-title>06 / see also</h2></div>
 <div class=prose><p><a href=../secrets/>Secrets <span aria-hidden=true>&rarr;</span></a></p><p><a href=../jsoncoldstore/>JSONColdStore <span aria-hidden=true>&rarr;</span></a></p><p><a href=../csharp2cuda/>CSharp2CUDA <span aria-hidden=true>&rarr;</span></a></p></div>
 </section>
 
 </main>
 
 <footer class="foot wrap">
-<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom/LlamaSharp.ToolCallEnvelopes/blob/main/README.md>README</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
 <div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
 </footer>
 </body>

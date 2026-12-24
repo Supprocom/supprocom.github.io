@@ -14,7 +14,8 @@
 <meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
 <meta name=twitter:card content=summary>
 <link rel=icon href=../security/avatar.png>
-<link rel=stylesheet href="../store.css?v=2026-12-21.5">
+<link rel=stylesheet href="../store.css?v=2026-12-22.7">
+<style>#limits .checks li::before{content:"\2013";color:var(--gray)}</style>
 </head>
 <body>
 <a class=skip href=#main-content>Skip to content</a>
@@ -26,23 +27,27 @@
 <main id=main-content>
 <section class="doc-head wrap" aria-labelledby=intro-title>
 <p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
-<h1 id=intro-title><span class=lib-name>CSharp2CUDA</span> <span class=pre-wrap><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span><span class=sub>Turn regular C# static methods into GPU code</span></h1>
-<p class=lead>Building this yourself means a C#-to-CUDA translator that keeps C#'s integer, conversion and evaluation-order rules on the GPU, and refuses what it can't translate exactly. An AI assistant gets you a first version quickly; the real work is the cases below, and then keeping it working. Or you skip the problem for a subscription that costs a small part of your revenue or your payroll.</p>
+<h1 id=intro-title><span class=lib-name>CSharp2CUDA</span><span class=sub>Turn regular C# static methods into GPU code</span></h1>
+<div class=prose style="margin-top:24px">
+<pre class=code><code>dotnet add package Supprocom.CSharp2CUDA</code></pre>
+</div>
+<p style="margin:20px 0 0"><span class=pre-wrap style=margin-left:0><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></p>
+<p class=lead>Your C# math runs on the GPU without quietly changing its answers: what can't be translated exactly is refused. Building that yourself means a translator that keeps C#'s integer, conversion and evaluation-order rules. Or you subscribe, and it's done.</p>
 </section>
 
 <section class="section wrap" id=problem aria-labelledby=problem-title>
 <div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
 <div class=prose>
-<p>A numerical core written in C#, for pricing, risk, simulation or scoring, grows with the business until the nightly batch no longer fits its window and the CPU bill grows with every customer. The work suits a GPU, but your team writes C#, and the GPU speaks CUDA C++. Rewriting the math in CUDA C++ means two copies to keep in step, and the copies drift: C# integer overflow wraps, a float-to-int cast of NaN or an out-of-range value gives 0 or the nearest limit in .NET 10 but is undefined behaviour in C++, and the compiler may fuse <code>a * b + c</code>. A Python rewrite for GPU array libraries puts a second language and runtime between your service and its own math, and bigger CPU machines only bring the bill back.</p>
-<p>So the team skipped the rewrite. A tool compiled their IL straight to PTX, NVIDIA's low-level GPU instruction set, and the batch fit its window again. A month later, reconciliation flags a handful of records where the GPU disagrees with the C#, each with a NaN or an overflow somewhere in its input. Between the C# and the GPU there is no source to read, only PTX nobody on the team understands. Nobody knows which line is wrong, whether it's their code or the tool's, or what to try next.</p>
-<p>On Friday the engineering manager posts a job ad: "Senior CUDA developer. Experience reading PTX required."</p>
+<p>The nightly batch had outgrown its window, so the team used a tool that compiles C# straight to PTX, NVIDIA's low-level GPU instruction set. A month later, a handful of records disagree with the C#, each with a NaN or an overflow in its input. There's no source in between, only PTX nobody on the team can read. On Friday the manager posts a job ad: "Senior CUDA developer. Experience reading PTX required."</p>
+<p>Going straight to PTX is the quickest way onto a GPU, until you have to find out why a result differs. Writing the CUDA C++ yourself gives you full control, and a second copy of the math to keep in step.</p>
+<p>CSharp2CUDA puts the missing source back: your build writes CUDA C++ you can read, with C#'s integer and conversion rules spelled out.</p>
 <h3 class="label col-h fix-h">How CSharp2CUDA removes the cause</h3>
-<p>CSharp2CUDA works today, in the C# you already have: one NuGet package that runs inside your normal <code>dotnet build</code>, with no new language for your team to learn. Next to a hand-written CUDA port, or PTX nobody can read, you keep one copy of the algorithm, in the C# your team already writes and reviews, and you get CUDA code you can read, review, change and compile with your own CUDA toolchain.</p>
-<p>Mark the entry class and CSharp2CUDA emits CUDA C++ source at build time: your methods become device functions, with C#'s integer and conversion semantics spelled out in helpers, and a <code>#line</code> directive pointing every statement back to your C# file. If it can't translate a construct with C#'s semantics, it reports a CS2CUDA diagnostic and emits no CUDA at all: nothing half-translated.</p>
-</div>
-<figure class=flow><figcaption class=g-t>Your math on the GPU, with and without CSharp2CUDA</figcaption><div class=fl-lane><p class=fl-name>Hand-written port</p><ol class=fl-steps><li class="fl-s">Your C# method</li><li class="fl-s">A CUDA C++ copy, written by hand</li><li class="fl-s">Two copies to keep in step</li></ol></div><div class=fl-lane><p class=fl-name>CSharp2CUDA</p><ol class=fl-steps><li class="fl-s hi">Your C# method</li><li class="fl-s hi">CUDA C++ generated at build time</li><li class="fl-s hi">One copy to maintain</li></ol></div></figure>
-<div class=prose>
-<pre class=code><code>internal static class ExistingAlgorithm
+<p>CSharp2CUDA works today, in the C# you already have: one NuGet package that runs inside your normal <code>dotnet build</code>, with no new language for your team to learn. Next to a hand-written CUDA port, or PTX nobody can read, you keep one copy of the algorithm, in the C# your team already writes and reviews, and you can review, change and compile the generated code with your own CUDA toolchain.</p>
+<p>When a result looks wrong, you know where to look: a <code>#line</code> directive points every statement of the CUDA code back to your C# file. If it can't translate a construct with C#'s semantics, it reports a CS2CUDA diagnostic and emits no CUDA at all: nothing half-translated.</p>
+<pre class=code><code>using System;
+using Supprocom.CSharp2CUDA;
+
+internal static class ExistingAlgorithm
 {
     public static float Apply(float value, float scale)
     {
@@ -62,6 +67,9 @@ internal static unsafe class ApplyOnGpu
             output[index] = ExistingAlgorithm.Apply(input[index], scale);
     }
 }</code></pre>
+</div>
+<figure class=flow><figcaption class=g-t>Your math on the GPU, with and without CSharp2CUDA</figcaption><div class=fl-lane><p class=fl-name>Hand-written port</p><ol class=fl-steps><li class="fl-s">Your C# method</li><li class="fl-s">A CUDA C++ copy, written by hand</li><li class="fl-s">Two copies to keep in step</li></ol></div><div class=fl-lane><p class=fl-name>CSharp2CUDA</p><ol class=fl-steps><li class="fl-s hi">Your C# method</li><li class="fl-s hi">CUDA C++ generated at build time</li><li class="fl-s hi">One copy to maintain</li></ol></div></figure>
+<div class=prose>
 <pre class=code><code>extern "C" __global__ void apply_values(float* input, float* output, int count, float scale)
 {
     int index = csharp2cuda_i32_add(csharp2cuda_i32_mul(blockIdx.x, blockDim.x), threadIdx.x);
@@ -92,35 +100,25 @@ __device__ float cs2cuda_global_namespace_ExistingAlgorithm_Apply_b8f855b49234b8
 <figure class=graph><figcaption class=g-t>The example above on an RTX 3060 Ti: 200 edge-case inputs, published 0.3.5</figcaption><div class=gs role=img aria-label="200 results that match the C# method; 0 results that don&#x27;t"><span class="gs-seg gs-same" style="width:100.000%"></span></div><ul class=gk><li><i class="gs-seg gs-same" aria-hidden=true></i><strong>200</strong> results that match the C# method</li><li><i class="gs-seg gs-diff" aria-hidden=true></i><strong>0</strong> results that don&#x27;t</li></ul><p class=g-cap>The generated .cu compiled with NVRTC 12.4 and launched through the CUDA driver API. The 200 (value, scale) pairs include NaN, ±0, ±1, subnormals, ±MaxValue and ±∞. A result matches when it has the same bits as the C# method's result, or is NaN where the C# method gives NaN.</p></figure>
 </section>
 
-<section class="section wrap" id=skip aria-labelledby=skip-title>
-<div class=bar><h2 class=label id=skip-title>04 / what you skip</h2></div>
-<div class=rows><p><strong>Shipped code</strong> 18,150 lines of C# in 124 files. Library, tool, build and compiler.</p><p><strong>Tests</strong> 25,282 lines, 463 test methods.</p></div><div class=prose><p class=small>Non-blank lines of C# in the public repository.</p></div>
-</section>
-
-<section class="section wrap" id=start aria-labelledby=start-title>
-<div class=bar><h2 class=label id=start-title>05 / get started</h2></div>
-<div class=prose><p>Install it and read the documentation in the README on GitHub.</p><p><a href=https://github.com/Supprocom/CSharp2CUDA/blob/main/README.md target=_blank rel=noreferrer>CSharp2CUDA README on GitHub <span aria-hidden=true>&rarr;</span></a></p></div>
-</section>
-
 <section class="section wrap" id=limits aria-labelledby=limits-title>
-<div class=bar><h2 class=label id=limits-title>06 / limits</h2></div>
+<div class=bar><h2 class=label id=limits-title>04 / limits</h2></div>
 <div class=prose><ul class=checks><li><span>It emits CUDA C++ source only. You own device memory and launch kernels.</span></li><li><span>It translates a portable subset of C#: value-oriented static code, not the full .NET runtime (no managed objects on the device).</span></li><li><span>NVIDIA GPUs only (CUDA).</span></li><li><span>Needs C# 14 (LangVersion 14.0), .NET 10, AllowUnsafeBlocks.</span></li></ul></div>
 </section>
 
 <section class="section wrap" id=license aria-labelledby=license-title>
-<div class=bar><h2 class=label id=license-title>07 / license</h2></div>
+<div class=bar><h2 class=label id=license-title>05 / license</h2></div>
 <div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
 </section>
 
 <section class="section wrap" id=related aria-labelledby=related-title>
-<div class=bar><h2 class=label id=related-title>08 / see also</h2></div>
+<div class=bar><h2 class=label id=related-title>06 / see also</h2></div>
 <div class=prose><p><a href=../mathblocks/>MathBlocks <span aria-hidden=true>&rarr;</span></a></p><p><a href=../nativeallocationmanagement/>NativeAllocationManagement <span aria-hidden=true>&rarr;</span></a></p><p><a href=../llamasharp-toolcallenvelopes/>LlamaSharp.ToolCallEnvelopes <span aria-hidden=true>&rarr;</span></a></p></div>
 </section>
 
 </main>
 
 <footer class="foot wrap">
-<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom/CSharp2CUDA/blob/main/README.md>README</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
 <div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
 </footer>
 </body>

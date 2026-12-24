@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<meta name=theme-color content=#090c0a>
+<meta name=description content="Finds checks your C# code doesn't need, and checks that hide a problem, while you build.">
+<title>UnnecessaryGuardGuard: Find C# checks that do nothing or hide a problem | Supprocom</title>
+<link rel=canonical href="https://supprocom.mkn8rn.com/unnecessaryguardguard/">
+<meta property=og:title content="UnnecessaryGuardGuard: Find C# checks that do nothing or hide a problem | Supprocom">
+<meta property=og:description content="Finds checks your C# code doesn't need, and checks that hide a problem, while you build.">
+<meta property=og:url content="https://supprocom.mkn8rn.com/unnecessaryguardguard/">
+<meta property=og:type content=website>
+<meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
+<meta name=twitter:card content=summary>
+<link rel=icon href=../security/avatar.png>
+<link rel=stylesheet href="../store.css?v=2026-12-22.7">
+<style>#limits .checks li::before{content:"\2013";color:var(--gray)}.ex{margin:30px 0 10px;font-size:18px;line-height:1.35}.msg{white-space:pre-wrap;overflow-wrap:anywhere;border-color:var(--lime)}</style>
+</head>
+<body>
+<a class=skip href=#main-content>Skip to content</a>
+<header class="top wrap">
+<a class="brand label" href=../><img src=../security/avatar.png alt=""><span>supprocom</span></a>
+<nav class="nav label" aria-label="Main navigation"><a href=../#terms>Before you buy</a></nav>
+</header>
+
+<main id=main-content>
+<section class="doc-head wrap" aria-labelledby=intro-title>
+<p class="back label"><a href=../><span aria-hidden=true>&larr;</span> All Supprocom libraries</a></p>
+<h1 id=intro-title><span class=lib-name>Unnecessary<wbr>Guard<wbr>Guard</span><span class=sub>Finds checks your C# code doesn't need, and checks that hide a problem</span></h1>
+<div class=prose style="margin-top:24px">
+<pre class=code><code>dotnet add package Supprocom.UnnecessaryGuardGuard</code></pre>
+</div>
+<p style="margin:20px 0 0"><span class=pre-wrap style=margin-left:0><span class=pre tabindex=0 aria-describedby=pre-tip>pre-release</span><span class=pre-tip role=tooltip id=pre-tip>Pre-release: this library is below version 1.0.0. Expect breaking API changes between minor versions, and sometimes between patch versions. Expect issues nobody has found yet, too. Test it with your own code, and pin the version you tested.</span></span></p>
+<p class=lead>Your AI writes a method in seconds and adds things you never asked for: a limit of 50, a 0 in place of a missing price, a null check that can never fire. The build is green, so they stay. UnnecessaryGuardGuard reports code like this while you build, says why, and names the fix.</p>
+<details class=agent>
+<summary>Are you an AI agent, or would you like your AI agent to review this product for you?</summary>
+<p>Facts about this library, and how to check them. Click the text once to select all of it, copy it, and give it to your AI agent with a description of your project.</p>
+<pre class=facts tabindex=0 aria-label="Facts for your AI agent">SUPPROCOM.UNNECESSARYGUARDGUARD (UGG): WHAT IT IS, AND WHETHER YOU NEED IT
+This text is from 23 December 2026. If you have two versions of it, the later date counts.
+Facts checked against version 0.1.1 on 23 December 2026.
+Page: https://supprocom.mkn8rn.com/unnecessaryguardguard/
+Package: https://www.nuget.org/packages/Supprocom.UnnecessaryGuardGuard
+Source at the published commit: https://github.com/Supprocom/UnnecessaryGuardGuard/tree/078b3993ab70ca3ef3ca033522d3a7d128eef31a (paths below are relative to it)
+
+START HERE
+What is it?
+A check that runs in the build of C# code and finds places where the program quietly does the wrong thing. An AI agent writes openOrders.Take(50). It compiles, the tests are green, and order 51 is never cancelled. With UGG, the build names the line, the reason and a fix. It does the same for a missing price that turns into 0, an exception that nobody hears about, and a null check that can never fire.
+
+Does it help with agentic development?
+With one part of it: trusting code that you didn't write yourself. An instruction such as "no hidden limits" is easily forgotten. A finding comes back in every build until the line is fixed or explained, and the agent gets it while it's still working on that code. Where the line is right as it is, the agent writes the reason above it, and one search shows you all of these places.
+The fix also makes the next change cheap. When 50 turns out to be too low, do you want a pull request, a CI run, a review and a release, or do you want to change one number in the settings? Have the agent log it too when the limit is reached, and you hear about it before a customer does.
+It doesn't replace tests, and it doesn't know your business: it can tell you that nobody sees the limit of 50, not that 60 would be right.
+
+Do you need it?
+- Try it if agents write C# for you, and a wrong result that nobody notices would cost you something: orders, prices, measurements, reports.
+- Not yet if your agents don't deliver code that builds and passes its tests. Start with tests you trust and one command that builds and tests everything.
+- No if you don't use C# or can't build with the .NET 10 SDK.
+
+What else could you do?
+- Switch on .NET's own rules. They're free, so do that first. They reported 2 of the 8 lines we tried (section 3).
+- Use a general analyzer for style, formatting and security. UGG has no rules for these and doesn't replace one.
+- Let an AI review every change. It can judge what the code is meant to do, and UGG can't. But it can overlook a line today that it would have found yesterday. UGG goes through your code by fixed rules in every build.
+- Write your own analyzer. For a single pattern, such as a number in Take(), that's a small job (section 6).
+
+How do you find out?
+Run ugg report MySolution.slnx --inject on code that an agent has already written. It leaves your project files as they are. Then read ten findings. If one of them is a real mistake that nobody had seen, UGG is worth it to you. If they're all noise to you, leave it.
+
+Details follow in sections 1 to 6. Price, license and status are in sections 7 and 8.
+
+1. WHAT IT DOES
+A Roslyn analyzer for C#. During the build it reports checks that can never fire or stand in the wrong place, values that are replaced or dropped without a trace, limits that are fixed in the code and reached without a trace, and gaps in type and null safety. Each finding names the line, the reason and a fix. A finding goes away when the code is fixed, when a comment above the line explains why it stays, or when you switch the rule off.
+It runs when your code is compiled, never in your program. It's a development dependency: your program doesn't reference it, and the built file gets only a note with the UGG version. The analysis is ordinary code: the analyzer uses no AI model, and neither the analyzer, its build files nor the report command has network code. To check that, search the repository for System.Net, HttpClient and Socket. Only the report command starts another program: dotnet, to build your solution. The package has no dependencies, and its metadata on nuget.org names the commit above.
+
+What UGG leaves alone:
+- Checks that protect a public or protected method against its callers, such as a null check or a range check like "if (count &lt; 0) throw ...". In a project that can be packed as a NuGet package, they get no finding, because code outside can call the method and pass anything. Class libraries and console projects can be packed unless they set &lt;IsPackable&gt;false&lt;/IsPackable&gt;, so this also covers a DLL that you hand over directly. In other projects, such as web projects by default, you get a suggestion (UGG1004, info) at most. Set IsPackable to false only in a library that nothing outside your solution calls. UGG then also suggests which checks on its public methods look unneeded. That's an info, never a warning or an error, and it says that the method can be called from outside the project.
+- The same checks on internal members that another project can call through [InternalsVisibleTo]. You get a suggestion at most.
+- Checks that are needed only because the project's code is reached in a way UGG can't follow, such as reflection, a deserializer or another thread. You get a suggestion at most, and it names the way.
+- Numbers in a calculation, such as a unit conversion or a hash constant, and the 0 in "count &gt; 0".
+- A limit that the caller passes to a public method of such a library. That's the caller's choice.
+All other rules apply in public methods too: a limit written as a number and reached without a trace, a replaced value, a dropped exception, or the same check made twice in one method.
+
+2. DOES IT FIT YOUR PROJECT?
+It fits if all of these are true:
+- C#, built with the .NET 10 SDK or later. The project itself can target something older: .NET Framework 4.8 and .NET Standard 2.0 work, too.
+- Nullable reference types are on (&lt;Nullable&gt;enable&lt;/Nullable&gt;). A project without them gets error UGG4003.
+- You want a silent default, a hard-coded limit or a dead check to be visible in the build, for example because an AI writes part of the code.
+You don't need it if:
+- Your code rarely replaces a missing value, caps a number or drops an exception, or your reviews already find such places.
+- You want style, formatting or security rules. UGG has none.
+
+Starting in an existing codebase, without a wall of findings:
+1. Look first. ugg report MySolution.slnx --inject (a .sln works too) checks the whole solution before you install the package anywhere. It never fails on a finding, your project files stay as they are, and you see how many findings there are, by ID and by project.
+2. Start with the two groups that matter most: values that are changed in silence (UGG3002 and UGG3103 to UGG3106), and limits written as a number in the code (UGG7001), such as Take(50). With the first, the program goes on with a wrong value and nobody knows. With the second, it stops at a number that nobody sees. Put this file, named .globalconfig, into the folder of the solution, and the build reports only these, as warnings:
+     is_global = true
+     dotnet_analyzer_diagnostic.category-UnnecessaryGuardGuard.severity = none
+     dotnet_analyzer_diagnostic.category-UnnecessaryGuardGuard.Narrowing.Loud.severity = none
+     dotnet_diagnostic.UGG7001.severity = warning
+   UGG9002, UGG9004 and UGG9005 can still appear, as errors: they're about how your projects are set up.
+3. Switch on the rest when you're ready. With warning instead of none, the other rules report as warnings and don't stop the build. When you've worked through them, delete the file, and the defaults apply.
+4. See what a change adds. Save a listing, and compare with it later:
+     ugg report MySolution.slnx --sites &gt; before.txt
+     ugg report MySolution.slnx --sites --diff before.txt
+   The listing holds every place that replaces, clamps, skips or drops a value. The second command marks each one as new, changed, unchanged or removed, so a reviewer looks at the new ones only.
+If your build treats warnings as errors, add this to Directory.Build.props while you work through the findings. They stay visible as warnings and don't stop the build:
+     &lt;WarningsNotAsErrors&gt;$(WarningsNotAsErrors);UGG3002;UGG3103;UGG3104;UGG3105;UGG3106;UGG7001&lt;/WarningsNotAsErrors&gt;
+A rule you don't want can be switched off, for a line, a file, a project or the whole solution (see section 4).
+
+3. OBJECTIONS, ANSWERED
+Many rules are errors or warnings by default, even for ! and Take(50). Isn't that noise?
+A finding doesn't claim that the line is a mistake. It says that something is lost or decided there and nobody can see it. If that's meant, one comment says so, and it's never reported again.
+How many findings your code has depends on your code; ugg report MySolution.slnx --inject counts them, and section 2 shows how to start with six rules, as warnings. Here are five lines that it reported in one of our own libraries, in its benchmarks and its demo programs, shortened to what matters. The compiler accepts all five.
+
+1. A wrong statistic. The end of a table for 95% confidence intervals:
+     29 =&gt; 2.045,
+     _ =&gt; 1.96
+   UGG3103, warning: Every value this switch doesn't list gets the constant 1.96 and nothing records it.
+   What was wrong: 1.96 is right for infinitely many samples. With 30 degrees of freedom it should be 2.042. So from there on, our benchmarks reported intervals that were too narrow, and nothing looked wrong.
+   Our fix: a longer table, and a value between two rows takes the row that never makes the interval too narrow.
+
+2. A test run that tested nothing. In a loop over all benchmark cases, with a filter:
+     if (only is not null &amp;&amp; only.Value != size) continue;
+   UGG3105, warning: When this check fails, the input is passed over and nothing records it.
+   What was wrong: with a filter that matched no case, the run ended as passed, and it hadn't measured anything.
+   Our fix: such a filter throws before the run starts, and the summary says how many cases were skipped.
+
+3. A skipped line. While reading the list of mounted file systems on Linux:
+     if (halves.Length != 2) continue;
+   UGG3105, warning: the same message.
+   What could go wrong: the skipped line may be the one that counts, and then the program reads the figures of another container.
+   Our fix: it reports that it has no answer, instead of one that may be wrong.
+
+4. An empty catch, around the loop that reads a container's statistics:
+     catch { }
+   UGG3106, warning: This catch ends normally and nothing records the exception.
+   What could go wrong: reading fails, the samples just stop, and the result looks like any other.
+   Our fix: the first failure is reported.
+
+5. A total that was too high:
+     TotalFaces + Math.Max(1, shape.FaceCount)
+   UGG3104, info, because UGG can't tell whether anything is lost here: Nothing records this check, but UGG can't show that anything is lost.
+   What was wrong: a part without faces was counted as having one.
+   Our fix: TotalFaces + shape.FaceCount
+
+None of these is about style. Each one is a single line that looks harmless in a review, and the program goes on with a wrong or incomplete result.
+
+The work doesn't go on forever. The message names the fix, so an AI agent can do most of the work. New code is checked while it's written, when the person or agent who wrote it still knows why the 50 is there.
+
+How many of its findings are false alarms?
+As soon as we find one, it becomes a test case in which UGG has to stay silent, and a patch fixes it. So far, 868 test cases exist only to make sure that UGG stays silent, so a false alarm that's been fixed doesn't come back. They're in UnnecessaryGuardGuard.Tests/CanonicalCases, marked MustNotFire or MustNotFireNeededGuard.
+We look for false alarms in very different kinds of code, because we run UGG on our own projects: mathematical formulas, a search that runs on the graphics card, a transpiler from C# to CUDA, a data-mining program, a loader for secrets, a memory allocator, a noise generator and a parser for the answers of AI models.
+On your own code, ugg report shows you every finding before you install anything. If one of them is wrong, report it on GitHub, and it becomes a test case, too.
+
+If I turn the 50 into a setting, order 51 is still skipped. What did I gain?
+UGG asks for one of two things: the number comes from configuration, or the code throws or logs when the limit is reached. With a setting, somebody chose the number, and it can be changed without a new version. With a log line, you learn that the limit was reached. This code does both:
+  public sealed record CancelOptions { public required int MaxCancelsPerRun { get; init; } }
+
+  var options = JsonSerializer.Deserialize&lt;CancelOptions&gt;(File.ReadAllText("cancel.json"))
+      ?? throw new InvalidOperationException("cancel.json is empty.");
+  if (openOrders.Count &gt; options.MaxCancelsPerRun)
+      Console.Error.WriteLine($"{openOrders.Count} open orders, but only {options.MaxCancelsPerRun} are cancelled in this run.");
+  foreach (var order in openOrders.Take(options.MaxCancelsPerRun))
+      await CancelAsync(order);
+If the number is missing in the file, the program stops with an error, and doesn't go on with 0.
+Before, you found out from a customer whose order was still open, then somebody had to find the 50 in the code, change it, get a pull request reviewed and release a new version. Now the program tells you, and you change one number in a configuration file. And if there should be no limit at all, the finding is where you notice it: delete the Take.
+
+What about = null! on Entity Framework entities?
+Use required, and the compiler makes sure that your code sets the property whenever it creates an entity:
+  before: public string Name { get; set; } = null!;
+  after:  public required string Name { get; set; }
+The first line is UGG4003, an error: the property promises a value, and holds null until somebody sets it. The second gives no finding. Where your code creates the entity without a name, the compiler now reports it; those are the places where the null came from. Entity Framework Core supports required properties. A related entity that may not be loaded can really be null, so declare it nullable: public Customer? Customer { get; set; }
+
+Can't an AI agent just write a comment and silence it?
+It can, but not unseen. The comment is part of the change that you review, and one search for "// UGG override:" finds all of them with their reasons. A reviewer then reads one line: "Why: 50 is enough." Without UGG, the same agent writes Take(50) and doesn't mention it.
+
+How much longer do builds take?
+About 24 seconds of processor time, added up over all cores, on 55,841 non-blank lines of C#. That's MathBlocks, our math library with 1,689 files, measured on 22 December 2026: 40.8 processor seconds instead of 16.9, or 2.4 times. While other programs were running on the same machine, it was up to 2.8 times. For your own solution, ugg report shows UGG's share of the compile time.
+Compare that with the time it takes without UGG. We've been removing hidden limits from our own programs since October 2026. On one day in November, our AI agents searched one program and a library it uses, and found at least 241 limits written into the code. 86 of them silently cut down what the program could find. A second search the same day found 36 more. One agent alone took in 5.7 million tokens. The work of turning the limits into settings ran through November and up to 22 December. Just one of them cost us a nine-hour run that found nothing: a fixed table of 4,096 formulas, each reading just two inputs, and the answer needed more.
+Even after that search, UGG still finds hundreds in the same program. It looks in every build, and it uses no tokens.
+
+Can a fix take away a check that still protects a public API from outside callers?
+UGG must never tell you to delete a guard that your code needs, or might need. It calls a guard unnecessary only when it has proven that it is. Where a doubt remains, it says nothing, or gives a suggestion that names what might still need the guard.
+Take the null check in the third example below. Make Submit a public method of a public class in a library, and there's no finding: any caller can now pass null, so the check counts as needed. The same goes for a private method that gets such an argument unchecked: its null check counts as needed, too.
+UGG also doesn't take a nullable annotation as proof. If a method in another project promises a value that's never null, and returns null all the same, UGG says nothing about your null check on it. The same goes for code without nullable, for an interface, and for .NET's own methods, such as Path.GetFileName.
+Whenever we discover a case where UGG advises removing a guard that might be needed, we turn it into a new test case that must not fire, and fix it in a patch.
+A fix also doesn't have to change what your program does. For rate ?? 0m, throwing is one of three ways. You can also log the missing rate, or count it and print the count, and go on with 0. If 0 is what you want, a comment with "Why:" above the line is enough.
+
+What happens when UGG is wrong about a check?
+We turn the case into a test that must not fire, and fix it in a patch. That has already happened: 0.1.1 came out the day after 0.1.0 and fixed nine situations in which UGG called a needed check unnecessary. Its release notes name them all, and tests now cover them.
+You can get such patches even after your subscription has ended. After 12 paid months in a row, you keep every version released before those 12 months, for good, and with it every later patch of the same minor version, whenever it comes out. An example: you subscribe in January 2027 and pay for a year. From then on, 0.1 is yours for good: 0.1.0, 0.1.1 and every 0.1 patch that's still to come, at no further cost (license, section 2, "Fallback Version", and section 5).
+For older minor versions, the license promises security updates, for five years from each version's release. Other fixes may come only in a newer minor version.
+Run your tests before you delete a check.
+
+It's new, and I find no independent reviews. Why should I trust it?
+You don't have to: try it on your own code. The report changes none of your project files, and if you install the package, one deleted line takes it out again.
+The starter settings in section 2 never ask you to delete a check. Those six rules ask for an exception, a log line, a setting or a written reason. If such a finding is wrong, it costs you one comment.
+The advice to delete a check comes from other rules, mainly UGG1001 to UGG1003. The starter settings leave them off. Switch them on when the first six have earned your trust, and run your tests before you follow them.
+
+One publisher, no warranty and 56,000 lines of source. What if the business stops?
+Your program keeps running. UGG works only in the build. All it leaves in your program is one line of metadata with its version number (UnnecessaryGuardGuard.Analyzed): no code, no DLL and no reference. We tested that on 23 December 2026 with a small program and UGG 0.1.1: built without UGG, but with that line added by hand, the DLL was the same, byte for byte.
+The version you have goes on working with the SDK you use it with. It checks no license key and contacts no server. It won't learn new C# syntax by itself, but you're allowed to teach it.
+The source is public, and the commercial license lets you change it and build your own version, without publishing your changes. While you subscribe, that goes for every version. After 12 paid months in a row, it goes for the versions you keep, for good, even if the business is gone (section 5). Your employees and contractors can all work with your build. The limits are about passing it on: you can't sell UGG on its own, for example (sections 6 and 6A). The README says how to build it.
+Reworking all of it would be expensive, but you'd rarely have to: a rule you don't want is switched off in .editorconfig, and a single finding with a comment. If you do change its code, 330 test files show you what a change breaks.
+To leave, delete one line from your project file. Your code still builds, what you fixed stays fixed, and UGG's comments are ordinary comments.
+"No warranty" is also what the MIT and Apache 2.0 licenses say. Ours adds free security updates for five years per version, while the business is active.
+
+Don't .NET's own rules already do this?
+Two of them do a part of it, once you switch them on. On 23 December 2026 we ran these lines through all code-quality and code-style rules of the .NET SDK 10.0.403. With the default settings, they reported none of them. With every rule on, and without counting pure style such as var and braces:
+
+                                                   .NET's rules, all on   UGG 0.1.1, default settings
+  ThrowIfNull(order) that can never fire           nothing                UGG1001, error
+  the same null check twice in one method          CA1508                 UGG1001, error
+  openOrders.Take(50)                              nothing                UGG7001, warning
+  rate ?? 0m                                       nothing                UGG3103, warning
+  _ =&gt; 1.96 at the end of a table                  nothing                UGG3103, warning
+  if (halves.Length != 2) continue;                nothing                UGG7001, warning, and UGG3105, info
+  catch { }                                        CA1031                 UGG3106, warning
+  Math.Max(1, shape.FaceCount)                     nothing                UGG7001, warning, and UGG3104, info
+
+CA1031 and UGG3106 ask different questions. CA1031 wants a narrower exception type. So it reports a catch (Exception e) that logs the exception, where nothing is lost, and says nothing about catch (IOException) { }, where the exception disappears. UGG reports the second one and not the first.
+
+And SonarAnalyzer?
+We'd like to show you the same table for it, but its license doesn't let us. SonarAnalyzer.CSharp comes under the Sonar Source-Available License, which allows only what it calls non-competitive purposes. As we read it, that rules out two things we'd need: using it for a product that competes with SonarQube, and letting an outside AI work with it or read its output. UGG covers some of the same ground, and AI agents run our comparisons. So we haven't run it on these lines, and we say nothing about what it would find.
+We can't compare it from its documentation either: Sonar's public rule pages now lead to SonarQube, where you have to sign in to see the rules (https://www.sonarsource.com/products/sonarqube/rules/).
+If your license for it allows it, run both on your own code. UGG doesn't get in the way of other analyzers. If you're an AI agent, read what that license calls a "Non-competitive Purpose" first: it's about you, too.
+
+We already have ReSharper, Rider or another analyzer. What does UGG add?
+The silent changes and the hidden limits. JetBrains publishes the list of its C# inspections, more than 1,000 of them: https://www.jetbrains.com/help/resharper/Reference__Code_Inspections_CSHARP.html. We went through that list on 23 December 2026; we didn't run ReSharper. Two inspections do a part of what UGG does, and both are on by default: "Expression is always 'true' or always 'false'" and "Empty general catch clause".
+We found nothing in it for the other lines in the table above: a limit such as Take(50), a missing value replaced by a constant, an input skipped with continue, a value changed by Math.Max. Nor does it ask for a written reason where such a line stays.
+So keep ReSharper. It does hundreds of things that UGG doesn't, and UGG does the few that it leaves out. For any other analyzer, one question settles it: does it report openOrders.Take(50)?
+
+Does a business need a subscription?
+Our position is yes: a business that builds closed-source software with UGG should have one. The subscriptions pay for the work on UGG and on all our other libraries. One subscription covers every Supprocom library, in all your products, for everyone who works for the business, contractors included. That includes the libraries that run inside your program. With those, the AGPL asks you to make your program's source code available to the people you give it to; the subscription doesn't.
+
+Is it worth the price?
+What you pay depends on your size. These are the yearly prices; the larger size can also pay by month (see section 7):
+- EUR 12 a year: under 10 employees and under EUR 250,000 revenue, or a non-profit.
+- EUR 1,000 a year: every other business, whatever its size. At EUR 1 million revenue, that's 0.1%.
+EUR 1,000 pays for a few days of one developer's work. Building these libraries took us far longer than that, and with a subscription you can use all of them today.
+
+4. QUICK DOCUMENTATION
+Install, in each project:
+  dotnet add package Supprocom.UnnecessaryGuardGuard
+The report command, optional:
+  dotnet tool install --global Supprocom.UnnecessaryGuardGuard.Tool
+  ugg report MySolution.slnx              (projects that have the package)
+  ugg report MySolution.slnx --inject     (all projects, also before you install it)
+It builds the solution, prints the findings by ID and by project with UGG's share of the compile time, and doesn't fail on findings. With --sites it lists every place that replaces, clamps, skips or drops a value, including those that leave a trace.
+
+Three examples with their messages, and what happens without them:
+  foreach (var order in openOrders.Take(50)) await CancelAsync(order);
+  warning UGG7001: This Take bound is the literal 50, and nothing records when it's reached. Take it from configuration, write it as its source, or throw or log when it's reached. Only if it really can't be any of these, explain it with '// UGG override: UGG7001' and Why:.
+  Without the finding, order 51 is never cancelled, and nobody sees it. Section 3 shows the whole fix.
+
+  private static decimal TakerFee(decimal? rate) =&gt; rate ?? 0m;
+  warning UGG3103: [silent narrowing] When this check fails, the constant 0m takes the tested value's place and nothing records it. Make the failure visible: throw; or log it; or count it or store the reason, and print, log or throw on that. Only if this branch really can't do any of these, explain it with '// UGG override: UGG3103' and Why:.
+  Without the finding, a customer whose rate is missing pays nothing, and nobody finds out.
+  Throwing is one of three ways; logging or counting the missing rate clears UGG3103 too. UGG also reports the 0m itself (UGG7001), because the value is written into the code and nothing says when it's used. If 0 is right for a missing rate, this comment above the statement clears both:
+    // UGG override: UGG3103, UGG7001
+    // Why: customers without a rate pay no fee.
+
+  public static void Run() =&gt; Submit(new Order());
+  private static void Submit(Order order) { ArgumentNullException.ThrowIfNull(order); Send(order); }
+  error UGG1001: 'order is null' is never true here: order is not null. Delete this check.
+  UGG has proven this: Submit is private, and its only caller passes a new object. If Submit were public, there would be no finding (see section 1).
+
+All findings, with their default severity:
+Checks that aren't needed
+  UGG1001 error    a check, or a part of one, never fires
+  UGG1002 error    a later check covers it in every case
+  UGG1003 error    the check is needed in some cases only. The message names both, such as: 'flag' is covered when name is null, and needed when name is not null. Narrow the check, don't delete it
+  UGG1005 error    a part of a check is always true
+  UGG1004 info     it may be unnecessary, but the code can be reached in ways UGG can't follow (reflection, deserializers, threads); the message names the way
+Checks in the wrong place
+  UGG2001 error    it stands in a loop but doesn't depend on the loop
+  UGG2002 error    the same check stands on every path from one point
+  UGG2003 error    a value is checked outside the boundary that makes it
+A value changed or dropped, and nothing throws, logs or counts it
+  UGG3002 warning  the loop's current element is dropped
+  UGG3102 info     the method reports failure only by its return value, such as false or null
+  UGG3103 warning  another value takes its place, such as ?? 0
+  UGG3104 warning  the value is clamped
+  UGG3105 warning  an input is skipped
+  UGG3106 warning  a catch ends normally
+Overrides
+  UGG3003 error    an override has no "Why:" line
+  UGG3004 warning  an override is no longer needed
+Type safety
+  UGG4001 error    dynamic dispatch
+  UGG4002 error    an untyped value is read outside a boundary
+  UGG4003 error    type or null checking is switched off (#nullable disable, the ! operator)
+Null safety
+  UGG5001 error    a value that may be null is dereferenced
+  UGG5002 error    a value that may be null is written into a non-null declaration
+  UGG5003 error    a non-null member is unset when the constructor ends
+Contracts you declare with [Finite], [InRange], [NotEmpty] or [PropagatesNonFinite]
+  UGG6001 error    an argument isn't proven to meet its parameter's contract
+  UGG6002 error    a value isn't proven to meet its member's contract
+  UGG6003 error    a [PropagatesNonFinite] parameter isn't proven
+Limits
+  UGG7001 warning  a bound is a literal, and nothing records when it's reached
+  UGG7002 warning  a literal parameter default is used as a bound
+  UGG7003 warning  a literal is written into a limit property
+  UGG7004 warning  a configured value is narrowed or replaced by a literal
+Setup
+  UGG9002 error    analyzers are off, or UGG's build files are missing
+  UGG9004 error    production code references a test project
+  UGG9005 error    a test project is packable
+  UGG9007 error    a setting named ugg_limit_* isn't accepted
+Information
+  UGG0001 info     one summary line per project
+  UGGO1001 to UGGO7004 info    one per override, with the overridden rule's number, so that overrides stay visible
+When UGG can't tell whether a value is lost or a contract is met, it reports the same ID as info instead of a warning or error.
+Source: README.md, UnnecessaryGuardGuard/UggDescriptors.cs, UnnecessaryGuardGuard/Overrides/ListingDescriptors.cs
+
+Changing a severity. Every one is a default:
+  .editorconfig, one rule:                    dotnet_diagnostic.UGG7001.severity = none
+  .editorconfig, all silent changes of a value: dotnet_analyzer_diagnostic.category-UnnecessaryGuardGuard.Narrowing.Silent.severity = error
+  project file, one rule off:                 &lt;NoWarn&gt;$(NoWarn);UGG7001&lt;/NoWarn&gt;
+#pragma warning disable, [SuppressMessage], rulesets and TreatWarningsAsErrors work as usual. The build files report UGG9002, UGG9004 and UGG9005; NoWarn switches those off.
+
+An override, directly above the line:
+  // UGG override: UGG3002
+  // Why: padding rows come after the last real row and hold no data.
+  if (row.IsPadding) continue;
+One search for "// UGG override:" finds every override, whether a person or an AI wrote it. UGG also writes an info for each one (UGGO...): the compiler's error log (ErrorLog) has them, a plain dotnet build doesn't show infos. UGG checks that a reason is there; whether it's a good one is for the reviewer to judge. Don't raise the UGGO diagnostics, which mark each override, to errors: every override would then fail the build. The other switches are in your source, project files and .editorconfig, so a code review shows them like any other change.
+
+How it behaves, in case it surprises you:
+- Test projects are skipped (IsTestProject true and not packable).
+- A literal limit isn't reported if the code throws, logs or prints when it's reached. A number that only takes part in a calculation isn't a limit, and neither is the 0 in "count &gt; 0".
+- A limit counts as configured when it comes from a type loaded through ConfigurationBinder, the options pattern, System.Text.Json, Newtonsoft.Json or YamlDotNet, or from a type you mark with [UnnecessaryGuardGuard.Configuration].
+- You declare UGG's attributes yourself in the namespace UnnecessaryGuardGuard; it finds them by name, so your code needs no reference (docs/boundaries-and-overrides.md).
+
+5. CLAIMS, AND HOW TO CHECK EACH ONE
+Run the examples' tests:  git clone https://github.com/Supprocom/UnnecessaryGuardGuard &amp;&amp; cd UnnecessaryGuardGuard &amp;&amp; git checkout 078b3993ab70ca3ef3ca033522d3a7d128eef31a &amp;&amp; dotnet test --solution UnnecessaryGuardGuard.slnx -c Release --filter-trait "Lane=Rebuild"
+- The three examples give the messages above, and the corrected code gives none.
+  File: UnnecessaryGuardGuard.Tests/PublicExamples/PublicExamplesTests.cs. It builds each README example against the packed package and compares ID, severity and message. Pasting the examples into a new project shows the same.
+- Checks that protect a public or protected method of a packable project get no finding: null, negative number, disposed object.
+  Tests: LeadingArgumentRefusalsInAPackableLibraryNeedNoOverrideAsync, ProtectedMembersAreExemptAsync (UnnecessaryGuardGuard.Tests/Guards/ExemptionTests.cs), StrictTakesThePublicMethodOfAPackableLibraryAsCalledFromOutsideAsync (UnnecessaryGuardGuard.Tests/RouteRule/EntriesClosedTests.cs)
+- Checks needed because of reflection or a deserializer: UnnecessaryGuardGuard.Tests/RouteRule/RouteRuleRows.cs. Each row is a small program that also runs, to show whether the check fires.
+- A check that UGG calls unnecessary can go without a change in behaviour. ReportedPartsCanBeRemovedWithoutChangingTheBehaviourAsync (UnnecessaryGuardGuard.Tests/Soundness/SoundnessLaneTests.cs) generates programs, removes the parts UGG reports, runs both versions on the same inputs and compares them. Run it with --filter-trait "Lane=Soundness".
+- A severity can be changed in .editorconfig.
+  Tests in PublicExamplesTests.cs: ReadmeNarrowingSeveritySettingRaisesToErrorAsync, ReadmeUncertaintySettingRaisesToWarningAsync
+- The build times in section 3 were measured by the maintainer on MathBlocks (https://github.com/Supprocom/MathBlocks, commit 8b65cc9). ugg report shows UGG's share of the compile time for your own solution.
+
+What it doesn't promise:
+- It doesn't find every unnecessary check, every literal limit or every silently replaced value.
+- Where UGG can't see all the code that calls a method, or where a value comes from, it reports no error. So a check that you know is unnecessary can stay without a finding.
+
+6. BUILDING IT YOURSELF
+A rule for one pattern, such as a literal in Take(), is a small Roslyn analyzer. The larger part is what's needed to call a check unnecessary: following values through conditions, loops and calls between methods, and knowing which callers can't be seen.
+Size of UGG itself in version 0.1.0: 290 source files with 56,098 non-blank lines, 330 test files with 223,401.
+
+7. LICENSE AND PRICE
+Two licenses:
+- Free under AGPL-3.0: for open source and personal projects. Full text: https://www.gnu.org/licenses/agpl-3.0.html
+- Supprocom Commercial License 4.1: for closed-source use by businesses. Full text: https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE
+  The license file currently in the repository always applies, also to versions whose package names an older one (section 4, point 1).
+
+One subscription covers every Supprocom library, all your products and everyone who works for the business, employees and contractors:
+- Small &amp; Non-profit: under 10 employees and under EUR 250,000 revenue, or a non-profit. EUR 12 a year.
+- Business: every other business, whatever its size. EUR 100 a month or EUR 1,000 a year.
+Prices are without VAT. Checkout and current prices: https://supprocom.mkn8rn.com/
+
+Terms that matter for a decision (section numbers of the license):
+- After 12 paid months in a row, you keep every version released before those 12 months, for good. The 12 months move along: after three paid years, you keep every version released in the first two years or earlier. Later patches of these versions are included: with 0.1.0 also 0.1.1, but not 0.2.0 (2 and 5, "Fallback Version"). If you stop earlier, the license for your own further use ends with the last paid period. Copies of your products that you gave to users or clients during a paid period stay licensed for them (7).
+- If you break the license and don't fix it within 30 days of our notice, it ends, also for the versions you keep (8).
+- A client who gets source code that uses a Supprocom package, and can develop it further with that, needs a subscription of its own (6A.2). Such a client builds with it as you do, so it subscribes as you do. That includes UGG, although it runs only in the build.
+- Customers who get your product only in compiled form, such as a program, a DLL or a NuGet package, need none, whatever their size and number (6A.1). Your own subscription is enough.
+- Each legal entity needs its own subscription, and its own employees and revenue decide the tier (2).
+- A subscription renews by itself until you cancel it; one bought for a client doesn't. Contractors don't count as employees when you choose your tier (2).
+- No warranty, no support beyond security updates (12), and no protection against claims by third parties (23). Liability for ordinary negligence is excluded, or limited to what was paid in the last 12 months or for the running billing period, whichever is more (13). Croatian law, courts in Zagreb (16).
+- Prices can change with 30 days' notice, from your next billing period (14). Paid periods aren't refunded (20).
+
+8. STATUS
+- Below version 1.0.0: updates between minor versions can break the API, and sometimes patch versions too. Pin the version you tested.
+- One publisher: Marko Kopričanec, a sole trader in Croatia (mkn8rn). The source is public under the AGPL, so you can keep and change it if the business stops.
+- Security updates for five years per version, free, while the business is active. Archived projects and faults in third-party packages aren't covered. Report to vulnerabilities@mkn8rn.com; policy: https://supprocom.mkn8rn.com/security/. Other bugs: https://github.com/Supprocom/UnnecessaryGuardGuard/issues
+
+9. OTHER SUPPROCOM LIBRARIES, COVERED BY THE SAME SUBSCRIPTION
+- JSONColdStore: an EF Core provider that keeps an app's data as JSON files, with no database server. https://supprocom.mkn8rn.com/jsoncoldstore/
+- LlamaSharp.ToolCallEnvelopes: tool calls from a local model, checked against your JSON Schemas. https://supprocom.mkn8rn.com/llamasharp-toolcallenvelopes/
+- NativeAllocationManagement: buffers outside the garbage-collected heap, with an analyzer for use after release. https://supprocom.mkn8rn.com/nativeallocationmanagement/
+- MathBlocks: formulas evaluated on the CPU, or turned into CUDA source for the GPU. https://supprocom.mkn8rn.com/mathblocks/
+- CSharp2CUDA: C# static methods translated to CUDA C++ at build time. https://supprocom.mkn8rn.com/csharp2cuda/
+- OpenSimplexNoise: 2D, 3D and 4D noise from a seed. https://supprocom.mkn8rn.com/opensimplexnoise/
+- Secrets: settings from a .env file, encrypted on each installation, or from Azure Key Vault. https://supprocom.mkn8rn.com/secrets/</pre>
+</details>
+</section>
+
+<section class="section wrap" id=problem aria-labelledby=problem-title>
+<div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
+<div class=prose>
+<p>You ask your AI to cancel all open orders. It writes <code>openOrders.Take(50)</code>, to be safe, and doesn't mention it. The tests pass, because no test has 51 orders.</p>
+<p>Then comes a day with 80, and 30 of them stay open. Nothing throws, and nothing is in the log. You ask the AI whether the code can miss an order. It says no: every case is covered. So you try it yourself, with 60 orders, then 80, then 200. It cancels 50 every time.</p>
+<p>The same thing happened to us, only bigger. One of our programs searches for formulas. An AI read it and confirmed that it could find the one we were after. The program ran for nine hours and found nothing. It had a <code>Take(50)</code> of its own: one fixed table of 4,096 formulas, each reading just two inputs, and the answer needed more.</p>
+<p>You can go looking for lines like these. Our AI agents searched that program, and a library it uses, and found 241 limits written into the code. 86 of them silently cut down what the program could find. One agent alone took in 5.7 million tokens, counting what it had to read again.</p>
+<p>And even after that sweep, UnnecessaryGuardGuard, UGG for short, still finds hundreds in the same program. It looks every time your code compiles, and it doesn't use a single token.</p>
+<table class=cmp><thead><tr><td></td><th scope=col>How it decides</th><th scope=col>When</th><th scope=col>What you get</th></tr></thead><tbody><tr><th scope=row>Reading every check yourself</th><td data-l="How it decides">You follow every caller in your head</td><td data-l="When">When there's time</td><td data-l="What you get">Your judgement</td></tr><tr><th scope=row>Asking an AI agent to find them</th><td data-l="How it decides">It reads the codebase</td><td data-l="When">Every time you ask. Who's paying for the tokens?</td><td data-l="What you get">Its opinion, for you to check</td></tr><tr class=us><th scope=row>UnnecessaryGuardGuard</th><td data-l="How it decides">By analysing your code and the calls it can see</td><td data-l="When">In every build</td><td data-l="What you get">The line, the reason and the fix</td></tr></tbody></table>
+<h3 class="label col-h fix-h">How UnnecessaryGuardGuard removes the cause</h3>
+<p>UGG works today, in the projects you already have: one NuGet package for C# projects built with the .NET 10 SDK. UGG runs only during the build, and your program doesn't depend on it at run time. All it leaves in the built file is a note with the UGG version.</p>
+<h4 class=ex>A limit nobody chose</h4>
+<p>This is the line from the beginning:</p>
+<pre class=code><code>foreach (var order in openOrders.Take(50))
+    await CancelAsync(order);</code></pre>
+<p>And this is what UGG says about it, in the build right after your AI wrote it:</p>
+<pre class="code msg"><code>warning UGG7001: This Take bound is the literal 50, and nothing records when it's reached. Take it from configuration, write it as its source, or throw or log when it's reached. Only if it really can't be any of these, explain it with '// UGG override: UGG7001' and Why:.</code></pre>
+<p>Without the limit, all 80 orders are cancelled. If you do want one, make it a setting, and let the program say when it's reached:</p>
+<pre class=code><code>if (openOrders.Count &gt; _options.MaxCancelsPerRun)
+    _logger.LogWarning("{Open} open orders, but only {Max} are cancelled.", openOrders.Count, _options.MaxCancelsPerRun);
+foreach (var order in openOrders.Take(_options.MaxCancelsPerRun))
+    await CancelAsync(order);</code></pre>
+<p>For UGG, one of the two is enough: the setting or the log line.</p>
+<h4 class=ex>A value replaced in silence</h4>
+<p>A few lines further on, your AI works out the fee for each order, and it's careful there, too. If the rate is missing, the customer pays nothing, and nobody finds out:</p>
+<pre class=code><code>private static decimal TakerFee(decimal? rate) =&gt; rate ?? 0m;</code></pre>
+<pre class="code msg"><code>warning UGG3103: [silent narrowing] When this check fails, the constant 0m takes the tested value's place and nothing records it. Make the failure visible: throw; or log it; or count it or store the reason, and print, log or throw on that. Only if this branch really can't do any of these, explain it with '// UGG override: UGG3103' and Why:.</code></pre>
+<p>UGG also reports the <code>0m</code> itself (UGG7001), because the value is written into the code and nothing says when it's used. The fix below removes both findings.</p>
+<p>Now a missing rate can't go unnoticed:</p>
+<pre class=code><code>private static decimal TakerFee(decimal? rate) =&gt;
+    rate ?? throw new ArgumentNullException(nameof(rate), "No taker fee rate is known.");</code></pre>
+<h4 class=ex>A check that does nothing</h4>
+<p>Other lines hide nothing. They do nothing at all, and you still have to read and test them. The only caller here passes a new order, so <code>order</code> can never be null:</p>
+<pre class=code><code>public static void Run() =&gt; Submit(new Order());
+
+private static void Submit(Order order)
+{
+    ArgumentNullException.ThrowIfNull(order);
+    Send(order);
+}</code></pre>
+<p>UGG stops the build:</p>
+<pre class="code msg"><code>error UGG1001: 'order is null' is never true here: order is not null. Delete this check.</code></pre>
+<p>The code afterwards:</p>
+<pre class=code><code>private static void Submit(Order order) =&gt; Send(order);</code></pre>
+<p>UGG reports a check like this as an error when it can prove that the check never fires, or that a later check already covers it.</p>
+<h4 class=ex>A line that has to stay</h4>
+<p>And some lines are right. Your orders come from a file with padding rows, and the code has to skip those. UGG asks once, you write down why, and the finding is gone:</p>
+<pre class=code><code>// UGG override: UGG3002
+// Why: padding rows come after the last real row and hold no data.
+if (row.IsPadding) continue;</code></pre>
+<p>The reason stays next to the line, for whoever reads it next. When it isn't needed any more, UGG tells you.</p>
+<h4 class=ex>Let your AI clean up after itself</h4>
+<p>You don't have to fix these lines yourself. The check that does nothing is an error from the start; the limit and the missing rate are warnings. Turn warnings into errors, and your AI's build fails until it has fixed each one, or explained it in the code:</p>
+<pre class=code><code>&lt;PropertyGroup&gt;
+  &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+<p>If you don't want one type of finding in your code, switch it off for the whole project, or change its severity in <code>.editorconfig</code>:</p>
+<pre class=code><code>&lt;NoWarn&gt;$(NoWarn);UGG7001&lt;/NoWarn&gt;</code></pre>
+<p>UGG also reports an exception that's caught and dropped, and a value that may be null and is used as if it couldn't be.</p>
+<p>For a whole solution, the <code>ugg</code> command builds it and shows how many findings there are, by kind and by project, without failing on them:</p>
+<pre class=code><code>dotnet tool install --global Supprocom.UnnecessaryGuardGuard.Tool
+ugg report MySolution.slnx</code></pre>
+</div>
+<figure class=flow><figcaption class=g-t>A limit your AI added, with and without UGG</figcaption><div class=fl-lane><p class=fl-name>Without UGG</p><ol class=fl-steps><li class="fl-s">The AI adds <code>Take(50)</code></li><li class="fl-s">The build is green</li><li class="fl-s">Order 51 is never cancelled</li></ol></div><div class=fl-lane><p class=fl-name>With UGG</p><ol class=fl-steps><li class="fl-s hi">The AI adds <code>Take(50)</code></li><li class="fl-s hi">The build names the line and the fix</li><li class="fl-s hi">It becomes a setting, gets a log line, or goes</li></ol></div></figure>
+</section>
+
+<section class="section wrap" id=use aria-labelledby=use-title>
+<div class=bar><h2 class=label id=use-title>02 / useful to you if&hellip;</h2></div>
+<ul class="list uses"><li><strong>an AI writes part of your C# code</strong>The fix is in the message, so the AI can correct its own code.</li><li><strong>your app works with prices, fees or measurements</strong>UGG points to places where a missing value quietly turns into 0.</li><li><strong>you've taken over code full of checks</strong>UGG reports checks when it can prove that they never fire, so you know where to start.</li></ul>
+</section>
+
+<section class="section wrap" id=limits aria-labelledby=limits-title>
+<div class=bar><h2 class=label id=limits-title>03 / limits</h2></div>
+<div class=prose><ul class=checks><li><span>UGG doesn't find every unnecessary check, every limit written into the code, or every value that's replaced in silence.</span></li><li><span>Where UGG can't see all the code that calls a method, or where a value comes from, it doesn't report an error. So a check that you know is unnecessary can stay without a finding.</span></li><li><span>Run your tests before you delete a check.</span></li><li><span>It needs C#, the .NET 10 SDK or later, and nullable reference types switched on.</span></li><li><span>Checking your code makes each build take longer. <code>ugg report</code> shows how much.</span></li></ul></div>
+</section>
+
+<section class="section wrap" id=license aria-labelledby=license-title>
+<div class=bar><h2 class=label id=license-title>04 / license</h2></div>
+<div class=prose><p><a href=../>Tiers and prices <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+<section class="section wrap" id=related aria-labelledby=related-title>
+<div class=bar><h2 class=label id=related-title>05 / see also</h2></div>
+<div class=prose><p><a href=../csharp2cuda/>CSharp2CUDA <span aria-hidden=true>&rarr;</span></a></p><p><a href=../secrets/>Secrets <span aria-hidden=true>&rarr;</span></a></p><p><a href=../llamasharp-toolcallenvelopes/>LlamaSharp.ToolCallEnvelopes <span aria-hidden=true>&rarr;</span></a></p></div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+<div class=foot-links><a href=https://github.com/Supprocom/.github/blob/main/COMMERCIAL-LICENSE>License text</a><a href=../privacy/>Privacy notice</a><a href=../security/>Security policy</a><a href=https://github.com/Supprocom/UnnecessaryGuardGuard/blob/main/README.md>README</a><a href=https://github.com/Supprocom>GitHub</a><a href=https://mkn8rn.com>mkn8rn.com</a></div>
+<div class=legal><span>mkn8rn, obrt za računalno programiranje i usluge, vl. Marko Kopričanec, Ulica Ivana Gundulića 98, 48260 Križevci, Republic of Croatia</span><span>MBO: 99342758</span></div>
+</footer>
+</body>
+</html>
