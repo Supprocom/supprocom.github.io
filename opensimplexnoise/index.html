@@ -4,11 +4,11 @@
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
 <meta name=theme-color content=#090c0a>
-<meta name=description content="The same seed gives the same values: new OpenSimplexNoise(seed) is deterministic, and the tests pin 2D, 3D and 4D output to reference bits.">
+<meta name=description content="The same seed gives the same values: new OpenSimplexNoise(seed) is deterministic, and the tests compare 2D, 3D and 4D output bit for bit with a second implementation.">
 <title>OpenSimplexNoise: 2D, 3D and 4D noise for C#, from a seed you can save | Supprocom</title>
 <link rel=canonical href="https://supprocom.mkn8rn.com/opensimplexnoise/">
 <meta property=og:title content="OpenSimplexNoise: 2D, 3D and 4D noise for C#, from a seed you can save | Supprocom">
-<meta property=og:description content="The same seed gives the same values: new OpenSimplexNoise(seed) is deterministic, and the tests pin 2D, 3D and 4D output to reference bits.">
+<meta property=og:description content="The same seed gives the same values: new OpenSimplexNoise(seed) is deterministic, and the tests compare 2D, 3D and 4D output bit for bit with a second implementation.">
 <meta property=og:url content="https://supprocom.mkn8rn.com/opensimplexnoise/">
 <meta property=og:type content=website>
 <meta property=og:image content=https://supprocom.mkn8rn.com/security/avatar.png>
@@ -38,13 +38,13 @@
 <section class="section wrap" id=problem aria-labelledby=problem-title>
 <div class=bar><h2 class=label id=problem-title>01 / the problem</h2></div>
 <div class=prose>
-<p>A game stutters every time a player walks into new terrain. After the next patch, somebody's base is underground.</p>
-<p>Terrain can take millions of noise samples, often while the game is running. A noise function that allocates on each call gives the garbage collector work all that time. If its output changes between releases, a saved seed no longer gives the world the player saved.</p>
+<p>A game stutters every time a player walks into new terrain. Far enough out, the same valley comes back.</p>
+<p>Terrain can take millions of noise samples, often while the game is running. A noise function that allocates on each call gives the garbage collector work all that time. And many noise functions look up their randomness in a table of 256 entries: go far enough, and the same terrain starts again. The C# version of the original OpenSimplex Noise does it after 362 units.</p>
 <p>A port from another language can be fine, once you've checked it against a reference and removed its allocations. A native library can be fast, with a binary to ship for each platform. Baked textures cost little at run time, but come at one resolution.</p>
-<p>OpenSimplexNoise has a static API that allocates nothing, not even to set up. Its tests pin 2D, 3D and 4D output to reference bits.</p>
+<p>OpenSimplexNoise has a static API that allocates nothing, not even to set up. Its tests compare 2D, 3D and 4D output bit for bit with a second implementation, written separately. With one seed, we searched every axis and diagonal out to the end of its range and found no repeat.</p>
 <h3 class="label col-h fix-h">How OpenSimplexNoise removes the cause</h3>
-<p>Supprocom.OpenSimplexNoise works today, in the C# you already have: one NuGet package, a single managed assembly for .NET 10 with no dependencies and nothing native to ship. It's the original OpenSimplex Noise algorithm, ported from public-domain C# code.</p>
-<p>If you'd rather not manage buffers, <code>new OpenSimplexNoise(seed)</code> allocates its tables once, and each sample after that allocates nothing.</p>
+<p>Supprocom.OpenSimplexNoise works today, in the C# you already have: one NuGet package, a single managed assembly for .NET 10 with no dependencies and nothing native to ship. It's OpenSimplex Noise, based on the 2014 algorithm.</p>
+<p>If you'd rather not manage buffers, <code>new OpenSimplexNoise(seed)</code> allocates one small object, and each sample after that allocates nothing.</p>
 <p>A broken coordinate never turns into flat terrain: NaN, infinity or a point beyond the supported range throws, instead of quietly returning 0.</p>
 <pre class=code><code>using Supprocom.OpenSimplexNoise;
 
