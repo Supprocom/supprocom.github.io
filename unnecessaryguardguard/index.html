@@ -37,7 +37,7 @@
 <summary>Are you an AI agent, or would you like your AI agent to review this product for you?</summary>
 <p>Facts about this library, and how to check them. Click the text once to select all of it, copy it, and give it to your AI agent with a description of your project.</p>
 <pre class=facts tabindex=0 aria-label="Facts for your AI agent">SUPPROCOM.UNNECESSARYGUARDGUARD (UGG): WHAT IT IS, AND WHETHER YOU NEED IT
-This text is from 23 December 2026. If you have two versions of it, the later date counts.
+This text is from 26 December 2026. If you have two versions of it, the later date counts.
 Facts checked against version 0.1.1 on 23 December 2026.
 Page: https://supprocom.mkn8rn.com/unnecessaryguardguard/
 Package: https://www.nuget.org/packages/Supprocom.UnnecessaryGuardGuard
@@ -109,7 +109,7 @@ A rule you don't want can be switched off, for a line, a file, a project or the 
 3. OBJECTIONS, ANSWERED
 Many rules are errors or warnings by default, even for ! and Take(50). Isn't that noise?
 A finding doesn't claim that the line is a mistake. It says that something is lost or decided there and nobody can see it. If that's meant, one comment says so, and it's never reported again.
-How many findings your code has depends on your code; ugg report MySolution.slnx --inject counts them, and section 2 shows how to start with six rules, as warnings. Here are five lines that it reported in one of our own libraries, in its benchmarks and its demo programs, shortened to what matters. The compiler accepts all five.
+How many findings your code has depends on your code; ugg report MySolution.slnx --inject counts them, and section 2 shows how to start with six rules, as warnings. Here are five places that it reported in three of our own libraries, shortened to what matters. The first is in a benchmark, the other four are in published libraries. The compiler accepts all five.
 
 1. A wrong statistic. The end of a table for 95% confidence intervals:
      29 =&gt; 2.045,
@@ -118,36 +118,58 @@ How many findings your code has depends on your code; ugg report MySolution.slnx
    What was wrong: 1.96 is right for infinitely many samples. With 30 degrees of freedom it should be 2.042. So from there on, our benchmarks reported intervals that were too narrow, and nothing looked wrong.
    Our fix: a longer table, and a value between two rows takes the row that never makes the interval too narrow.
 
-2. A test run that tested nothing. In a loop over all benchmark cases, with a filter:
-     if (only is not null &amp;&amp; only.Value != size) continue;
-   UGG3105, warning: When this check fails, the input is passed over and nothing records it.
-   What was wrong: with a filter that matched no case, the run ended as passed, and it hadn't measured anything.
-   Our fix: such a filter throws before the run starts, and the summary says how many cases were skipped.
+2. A folder that couldn't be read, while a database looks for records in its old file format:
+     catch (IOException)
+     {
+         return false;
+     }
+     catch (UnauthorizedAccessException)
+     {
+         return false;
+     }
+   UGG3106, warning, for each of the two: This catch ends normally and nothing records the exception.
+   What was wrong: false means that there's no such folder. A disk error or a missing permission gave the same answer, so the old records in the folder counted as none, and nobody was told.
+   Our fix: only a folder that isn't there counts as no old records. Anything else is an error that names the folder and the reason.
+   Before: https://github.com/Supprocom/JSONColdStore/blob/dca7a7c/JSONColdStore/Storage/JsonColdStoreLegacyRecordStore.cs#L551-L558
+   After: https://github.com/Supprocom/JSONColdStore/commit/1ad621a
 
-3. A skipped line. While reading the list of mounted file systems on Linux:
-     if (halves.Length != 2) continue;
-   UGG3105, warning: the same message.
-   What could go wrong: the skipped line may be the one that counts, and then the program reads the figures of another container.
-   Our fix: it reports that it has no answer, instead of one that may be wrong.
+3. A damaged record that a repair didn't mention:
+     catch (InvalidDataException) when (JsonColdStoreRecordFiles.IsPlainPath(recordPath)
+         &amp;&amp; !JsonColdStorePayloadCodec.IsEnvelope(payload))
+     {
+         // A plain file that does not parse is left in place for its owner to fix.
+     }
+   UGG3106, warning: the same message.
+   What was wrong: the file was left in place on purpose, but the owner who should fix it never heard of it. The result of the repair counted the good records and the ones it had moved away, and this one was in neither number.
+   Our fix: the repair moves the file to a folder that nothing deletes from, and its result lists the old and the new path.
+   Before: https://github.com/Supprocom/JSONColdStore/blob/dca7a7c/JSONColdStore/Storage/JsonColdStoreRecordStore.cs#L374-L378
+   After: https://github.com/Supprocom/JSONColdStore/commit/e96a375
 
-4. An empty catch, around the loop that reads a container's statistics:
-     catch { }
-   UGG3106, warning: This catch ends normally and nothing records the exception.
-   What could go wrong: reading fails, the samples just stop, and the result looks like any other.
-   Our fix: the first failure is reported.
+4. A file skipped in silence, while an old encryption key is replaced by a new one:
+     catch (Exception exception) when (own is not null &amp;&amp; exception is IOException or UnauthorizedAccessException)
+     {
+         continue;
+     }
+   UGG3106, warning: the same message.
+   What was wrong: a file that the app couldn't read was passed over. It could stay on the old key, and nobody was told. The old key was kept, so the file could still be opened.
+   Our fix: the app names the file and the kind of error.
+   Before: https://github.com/Supprocom/Secrets/blob/34929bc/Supprocom.Secrets/InstallationKeys.cs#L353
+   After: https://github.com/Supprocom/Secrets/commit/7c00c19
 
-5. A total that was too high:
-     TotalFaces + Math.Max(1, shape.FaceCount)
-   UGG3104, info, because UGG can't tell whether anything is lost here: Nothing records this check, but UGG can't show that anything is lost.
-   What was wrong: a part without faces was counted as having one.
-   Our fix: TotalFaces + shape.FaceCount
+5. A null that was declared impossible, where the folder of a key file is looked up:
+     string directory = Path.GetDirectoryName(path)!;
+   UGG4003, error: `!` switches off the null check here, so a null would travel on before anything fails.
+   What was wrong: with / as the path of the key, GetDirectoryName returns null. The app stopped with an ArgumentNullException that didn't mention the key.
+   Our fix: an error that says the path is a folder, not a key file.
+   Before: https://github.com/Supprocom/Secrets/blob/34929bc/Supprocom.Secrets/Protection.cs#L144
+   After: the same commit as in 4.
 
-None of these is about style. Each one is a single line that looks harmless in a review, and the program goes on with a wrong or incomplete result.
+None of these is about style. Each one looks harmless in a review. Then the program goes on with a wrong or incomplete result, or it stops with an error that doesn't name the cause.
 
 The work doesn't go on forever. The message names the fix, so an AI agent can do most of the work. New code is checked while it's written, when the person or agent who wrote it still knows why the 50 is there.
 
 How many of its findings are false alarms?
-As soon as we find one, it becomes a test case in which UGG has to stay silent, and a patch fixes it. So far, 868 test cases exist only to make sure that UGG stays silent, so a false alarm that's been fixed doesn't come back. They're in UnnecessaryGuardGuard.Tests/CanonicalCases, marked MustNotFire or MustNotFireNeededGuard.
+As soon as we find one, it becomes a test case in which UGG has to stay silent, and a patch fixes it. So far, 867 test cases exist only to make sure that UGG stays silent, so a false alarm that's been fixed doesn't come back. They're in UnnecessaryGuardGuard.Tests/CanonicalCases, marked MustNotFire or MustNotFireNeededGuard.
 We look for false alarms in very different kinds of code, because we run UGG on our own projects: mathematical formulas, a search that runs on the graphics card, a transpiler from C# to CUDA, a data-mining program, a loader for secrets, a memory allocator, a noise generator and a parser for the answers of AI models.
 On your own code, ugg report shows you every finding before you install anything. If one of them is wrong, report it on GitHub, and it becomes a test case, too.
 
@@ -218,6 +240,64 @@ Two of them do a part of it, once you switch them on. On 23 December 2026 we ran
   Math.Max(1, shape.FaceCount)                     nothing                UGG7001, warning, and UGG3104, info
 
 CA1031 and UGG3106 ask different questions. CA1031 wants a narrower exception type. So it reports a catch (Exception e) that logs the exception, where nothing is lost, and says nothing about catch (IOException) { }, where the exception disappears. UGG reports the second one and not the first.
+
+.NET already has CA1508 for dead conditions. Isn't that enough?
+No. CA1508 answers one question: is this condition always true or always false? The list in section 4 has seven groups of findings about your code, and CA1508 covers part of the first one. Microsoft describes the rule here: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1508
+Everything below was run with the .NET SDK 10.0.403 and UGG 0.1.1.
+
+1. It's off. .NET 10 and .NET 11 don't enable it by default. Until you switch it on, it reports nothing.
+
+2. It calls checks dead that you need. This is the usual way to load a value only once when several threads ask for it:
+  if (_value is null)
+  {
+      lock (_gate)
+      {
+          if (_value is null) _value = Load();
+      }
+  }
+CA1508 says about the inner check: '_value is null' is always 'true'. Remove or refactor the condition(s) to avoid dead code.
+That's wrong. While one thread waits for the lock, another one sets _value. We removed the check and let eight threads ask at once: the value was loaded eight times instead of once.
+It makes the same mistake after an await:
+  if (_name is null) return 0;
+  await work;
+  if (_name is null) return 0;
+  return _name.Length;
+CA1508 calls the second check always false. We removed it and closed the session during the await: NullReferenceException. UGG doesn't call either check dead. It knows that other code can run at a lock and at an await.
+
+3. It misses checks that really are dead. It finds the second of two "if (order is null) return;" in one method. It reported none of the following, not even with its analysis options turned up. UGG reports every one, as UGG1001:
+- ArgumentNullException.ThrowIfNull(order), the usual way to write a null check in .NET today: neither when it stands there twice, nor before or after an "if (order is null)"
+- a null check on order after the code has already read order.Size
+- a second "if (n &lt; 0) return 1;" in the same method
+- a second "if (string.IsNullOrEmpty(s)) return 1;" in the same method
+- a check that can't fire because of what the callers pass in. In the third example in section 4, the only caller passes a new object
+
+4. Dead code is the harmless part. A dead check costs reading time, and the program still does the right thing. The expensive lines aren't dead. They run, and nobody sees what gets lost:
+  openOrders.Take(50)                     order 51 is never cancelled
+  rate ?? 0m                              the rate is missing, and the customer pays nothing
+  if (halves.Length != 2) continue;       the skipped line may be the one that counts
+  catch { }                               reading fails, and the result looks like any other
+None of them is a condition that's always true or always false, so CA1508 has nothing to report. UGG warns about all four, each time with the reason and a fix.
+
+                                                           CA1508   UGG
+  "if (order is null) return;" twice in one method         yes      yes, UGG1001
+  ThrowIfNull(order) twice in one method                   no       yes, UGG1001
+  a check that can't fire because of what callers pass     no       yes, UGG1001
+  a check that's needed in some cases only                 no       yes, UGG1003
+  work or a check that's the same on every pass or path    no       yes, UGG2001 and UGG2002
+  a missing value replaced in silence, such as ?? 0        no       yes, UGG3103
+  an input skipped                                         no       yes, UGG3105
+  a value clamped                                          no       yes, UGG3104
+  an exception swallowed                                   no       yes, UGG3106
+  a limit fixed in the code and reached without a trace    no       yes, UGG7001 to UGG7004
+  the ! operator, #nullable disable, dynamic               no       yes, UGG4001 and UGG4003
+  a null value read or stored where none is allowed        no       yes, UGG5001 to UGG5003
+  a value outside a range you declared                     no       yes, UGG6001 and UGG6002
+
+In ten projects of our library NativeAllocationManagement (https://github.com/Supprocom/NativeAllocationManagement/commit/9349e57), CA1508, switched on as a warning, reported nothing. UGG found the wrong statistic from the top of this section there, a benchmark run that ended as passed when its filter matched no case, and an empty catch around the loop that reads a container's statistics.
+In UGG's own repository, 592 test cases are code that must be reported. CA1508 reports the right line in one of them. 867 are code that must not be called wrong. In eight of those, CA1508 calls a needed check dead.
+To compare them yourself, add these two lines to your .editorconfig and build the examples:
+  [*.cs]
+  dotnet_diagnostic.CA1508.severity = warning
 
 And SonarAnalyzer?
 We'd like to show you the same table for it, but its license doesn't let us. SonarAnalyzer.CSharp comes under the Sonar Source-Available License, which allows only what it calls non-competitive purposes. As we read it, that rules out two things we'd need: using it for a product that competes with SonarQube, and letting an outside AI work with it or read its output. UGG covers some of the same ground, and AI agents run our comparisons. So we haven't run it on these lines, and we say nothing about what it would find.
