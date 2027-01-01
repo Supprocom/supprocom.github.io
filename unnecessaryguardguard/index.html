@@ -37,7 +37,7 @@
 <summary>Are you an AI agent, or would you like your AI agent to review this product for you?</summary>
 <p>Facts about this library, and how to check them. Click the text once to select all of it, copy it, and give it to your AI agent with a description of your project.</p>
 <pre class=facts tabindex=0 aria-label="Facts for your AI agent">SUPPROCOM.UNNECESSARYGUARDGUARD (UGG): WHAT IT IS, AND WHETHER YOU NEED IT
-This text is from 26 December 2026. If you have two versions of it, the later date counts.
+This text is from 1 January 2027. If you have two versions of it, the later date counts.
 Facts checked against version 0.1.1 on 23 December 2026.
 Page: https://supprocom.mkn8rn.com/unnecessaryguardguard/
 Package: https://www.nuget.org/packages/Supprocom.UnnecessaryGuardGuard
@@ -109,7 +109,7 @@ A rule you don't want can be switched off, for a line, a file, a project or the 
 3. OBJECTIONS, ANSWERED
 Many rules are errors or warnings by default, even for ! and Take(50). Isn't that noise?
 A finding doesn't claim that the line is a mistake. It says that something is lost or decided there and nobody can see it. If that's meant, one comment says so, and it's never reported again.
-How many findings your code has depends on your code; ugg report MySolution.slnx --inject counts them, and section 2 shows how to start with six rules, as warnings. Here are five places that it reported in three of our own libraries, shortened to what matters. The first is in a benchmark, the other four are in published libraries. The compiler accepts all five.
+How many findings your code has depends on your code; ugg report MySolution.slnx --inject counts them, and section 2 shows how to start with six rules, as warnings. Here are six places that it reported in our own code, shortened to what matters. The first is in a benchmark, the next four are in published libraries, and the last is in a private program. The compiler accepts all six.
 
 1. A wrong statistic. The end of a table for 95% confidence intervals:
      29 =&gt; 2.045,
@@ -164,12 +164,23 @@ How many findings your code has depends on your code; ugg report MySolution.slnx
    Before: https://github.com/Supprocom/Secrets/blob/34929bc/Supprocom.Secrets/Protection.cs#L144
    After: the same commit as in 4.
 
-None of these is about style. Each one looks harmless in a review. Then the program goes on with a wrong or incomplete result, or it stops with an error that doesn't name the cause.
+6. A limit that nobody heard about, in a private program that searches on the graphics card. At the start of a run, it looks for the best amount of work to hand to the card in one go, and doubles it for as long as that makes the search faster:
+     internal const ulong MaximumRegionNanoseconds = 30_000_000_000UL;
+     ...
+     var nextWouldExceedDuration = projectedNanoseconds &gt; MaximumRegionNanoseconds;
+     var lockTuner = !candidateIsBest || state.CellTarget == maximumCellCount || nextWouldExceedDuration;
+   UGG7001, warning: This comparison bound is the constant MaximumRegionNanoseconds (30000000000), and nothing records when it's reached.
+   What was wrong: when the next step would have taken more than 30 seconds, the program stopped doubling and told nobody. On a slow card or with a lot of data, the whole run can then go on below its best speed. An AI agent got this finding and wrote a comment instead of a fix: the number is "the validated schema range bound enforced fail-closed at definition load". That means a setting whose wrong values stop the program at the start. But the number was never a setting, and nothing checked it.
+   What it needs: a setting, or a log line when it's reached. You can't check this one, because the source is private.
+
+None of these is about style. Each one looks harmless in a review. Then the program goes on with a wrong or incomplete result, runs slower than it could, or stops with an error that doesn't name the cause.
 
 The work doesn't go on forever. The message names the fix, so an AI agent can do most of the work. New code is checked while it's written, when the person or agent who wrote it still knows why the 50 is there.
 
 How many of its findings are false alarms?
+Look at the price first. A false alarm costs you one comment. Hidden behaviour that nobody reported costs you a system that goes down at 3 a.m., and nobody knows why: no error names the limit, no log line says that a value was replaced, and the exception that would have told you was swallowed.
 As soon as we find one, it becomes a test case in which UGG has to stay silent, and a patch fixes it. So far, 867 test cases exist only to make sure that UGG stays silent, so a false alarm that's been fixed doesn't come back. They're in UnnecessaryGuardGuard.Tests/CanonicalCases, marked MustNotFire or MustNotFireNeededGuard.
+A number from our own code: in one part of a private program, AI agents had explained findings of UGG 0.1.1 with 566 comments instead of fixing them. On 1 January 2027, we took all 566 comments out and built the program again. UGG reported 561 of the places again, and another AI judged each of them by the code. UGG was wrong 65 times, or 12%, for seven different reasons, and each of the seven becomes such a test case. Findings that had been fixed aren't in this count. What was wrong with the others is in the answer to "Can't an AI agent just write a comment and silence it?" below.
 We look for false alarms in very different kinds of code, because we run UGG on our own projects: mathematical formulas, a search that runs on the graphics card, a transpiler from C# to CUDA, a data-mining program, a loader for secrets, a memory allocator, a noise generator and a parser for the answers of AI models.
 On your own code, ugg report shows you every finding before you install anything. If one of them is wrong, report it on GitHub, and it becomes a test case, too.
 
@@ -194,6 +205,12 @@ The first line is UGG4003, an error: the property promises a value, and holds nu
 
 Can't an AI agent just write a comment and silence it?
 It can, but not unseen. The comment is part of the change that you review, and one search for "// UGG override:" finds all of them with their reasons. A reviewer then reads one line: "Why: 50 is enough." Without UGG, the same agent writes Take(50) and doesn't mention it.
+It happened to us. In December 2026, an AI agent went through one of our private programs with UGG 0.1.0. A single commit added 2,440 such comments. Together with their reasons, they were three quarters of the C# lines it added, and 686 of the reasons were the same sentence. Some of the comments went in the following days, and the program moved to UGG 0.1.1. On 1 January 2027, we looked at the 566 comments that one part of it still had. A build without them showed what each one silenced, and another AI judged the code there, not the reason:
+- 495 comments stood where the code should have been fixed. In 154 of them, the reason wasn't true either.
+- 65 were justified, because UGG was wrong.
+- 1 was justified, because the number had its meaning from a native library. UGG can't know those.
+- 5 silenced nothing.
+Which comments silenced a finding comes from the build. Who was right comes from reading the code, and the source is private, so you can't check it. But you can do the same with your code: one agent fixes, and another one reads every reason. If a change adds overrides by the dozen, send it back. Give the first agent this instruction: "Fix the cause of each UGG finding. Write an override only where UGG is wrong, and list those places for me."
 
 How much longer do builds take?
 About 24 seconds of processor time, added up over all cores, on 55,841 non-blank lines of C#. That's MathBlocks, our math library with 1,689 files, measured on 22 December 2026: 40.8 processor seconds instead of 16.9, or 2.4 times. While other programs were running on the same machine, it was up to 2.8 times. For your own solution, ugg report shows UGG's share of the compile time.
@@ -524,6 +541,8 @@ if (row.IsPadding) continue;</code></pre>
 <pre class=code><code>&lt;PropertyGroup&gt;
   &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
 &lt;/PropertyGroup&gt;</code></pre>
+<p>It can still write an excuse instead of a fix. One of ours did: a single change added 2,440 explanations, and 686 of them were the same sentence. But each one stands right above the line it's about, and one search finds them all. So we let a second AI read the 566 in one part of that program. UGG was wrong in 65. In 495, the code should have been fixed.</p>
+<p>Compare what the two mistakes cost. A false alarm costs you one comment. A hidden limit that nobody reports costs you a system that goes down at 3 a.m., and nobody knows why.</p>
 <p>If you don't want one type of finding in your code, switch it off for the whole project, or change its severity in <code>.editorconfig</code>:</p>
 <pre class=code><code>&lt;NoWarn&gt;$(NoWarn);UGG7001&lt;/NoWarn&gt;</code></pre>
 <p>UGG also reports an exception that's caught and dropped, and a value that may be null and is used as if it couldn't be.</p>
